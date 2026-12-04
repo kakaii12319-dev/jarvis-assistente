@@ -17,7 +17,7 @@ header{display:flex;justify-content:space-between;align-items:center}.brand{lett
 .panel{background:#081522cc;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.panel-title{font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
 #log{height:155px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}.jarvis{background:#10283a;border:1px solid #1c4a62;align-self:flex-start}.user{background:#123d50;align-self:flex-end}
 form{display:flex;gap:8px;margin-top:auto;padding-top:14px}input{min-width:0;flex:1;background:#091725;border:1px solid #21445c;border-radius:14px;padding:15px;color:white;font-size:16px;outline:none}button{border:0;border-radius:14px;background:linear-gradient(135deg,#37c8ef,#1686b8);color:#03111a;font-weight:800;padding:0 17px;font-size:14px}button.secondary{background:#10283a;color:#bcefff;border:1px solid #24516b;padding:13px}
-.actions{display:flex;gap:9px;margin-top:10px}.actions button{flex:1}.foot{text-align:center;color:#668397;font-size:11px;padding-top:15px}
+.actions{display:flex;gap:9px;margin-top:10px}.actions button{flex:1}.voice-settings{margin-top:10px;background:#081522cc;border:1px solid var(--line);border-radius:14px;padding:12px}.voice-settings label{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-bottom:8px}.voice-row{display:flex;gap:8px}.voice-row select{min-width:0;flex:1;background:#091725;border:1px solid #21445c;border-radius:10px;padding:10px;color:#e9f7ff;font-size:14px}.voice-row button{padding:0 14px}.voice-note{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.4}.foot{text-align:center;color:#668397;font-size:11px;padding-top:15px}
 </style>
 </head>
 <body><main>
@@ -25,6 +25,7 @@ form{display:flex;gap:8px;margin-top:auto;padding-top:14px}input{min-width:0;fle
 <section class="hero"><div class="orb"><div class="core">✳</div></div><div class="eyebrow">Assistente pessoal</div><h1>À sua disposição.</h1><p>Olá, chefe. Como posso ajudar?</p></section>
 <section class="panel"><div class="panel-title">Conversa</div><div id="log" aria-live="polite"><div class="msg jarvis">Sistemas básicos online. Quando o servidor for configurado, poderei conversar com você usando inteligência artificial.</div></div></section>
 <div class="actions"><button class="secondary" type="button" id="voice">◉ Falar comigo</button><button class="secondary" type="button" id="stop">Parar voz</button></div>
+<section class="voice-settings"><label for="voiceChoice">VOZ DA J.A.R.V.I.S.</label><div class="voice-row"><select id="voiceChoice" aria-label="Escolher voz"></select><button type="button" id="testVoice">Testar</button></div><p class="voice-note" id="voiceNote">Carregando as vozes disponíveis no iPhone...</p></section>
 <form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
 <div class="foot">VERSÃO 0.2 • CONEXÃO SEGURA NO SERVIDOR • AÇÕES externas exigem autorização</div>
 </main>
@@ -32,9 +33,26 @@ form{display:flex;gap:8px;margin-top:auto;padding-top:14px}input{min-width:0;fle
 const log=document.querySelector('#log'),input=document.querySelector('#prompt'),status=document.querySelector('#status');
 const history=[];
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight}
-function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.94;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('pt-br')&&/male|masculino/i.test(x.name))||voices.find(x=>x.lang.toLowerCase().startsWith('pt-br'));if(v)u.voice=v;speechSynthesis.speak(u)}
+const voiceChoice=document.querySelector('#voiceChoice'),voiceNote=document.querySelector('#voiceNote');
+let availableVoices=[];
+function refreshVoices(){
+ if(!('speechSynthesis'in window)){voiceNote.textContent='Este navegador não oferece voz automática.';return}
+ availableVoices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('pt'));
+ const saved=localStorage.getItem('jarvisVoiceURI');
+ voiceChoice.innerHTML='';
+ if(!availableVoices.length){voiceChoice.innerHTML='<option value="">Nenhuma voz em português encontrada</option>';voiceNote.textContent='O iPhone ainda não disponibilizou vozes em português para o Safari.';return}
+ availableVoices.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' — '+v.lang;voiceChoice.appendChild(o)});
+ const male=availableVoices.find(v=>v.lang.toLowerCase().startsWith('pt-br')&&/male|masculino|masc|daniel|felipe|antonio|carlos/i.test(v.name));
+ const chosen=availableVoices.find(v=>v.voiceURI===saved)||male||availableVoices.find(v=>v.lang.toLowerCase().startsWith('pt-br'))||availableVoices[0];
+ voiceChoice.value=chosen.voiceURI;
+ voiceNote.textContent=male?'Voz masculina em português encontrada. Você pode testar abaixo.':'Não encontrei uma voz identificada como masculina em português. Escolha outra voz ou instale uma nas configurações do iPhone.';
+}
+function selectedVoice(){return availableVoices.find(v=>v.voiceURI===voiceChoice.value)||null}
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.94;const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}
+voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
+document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');
 document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add(text,'user');input.value='';history.push({role:'user',content:text});status.textContent='● PROCESSANDO';try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Falha na conexão.');history.push({role:'assistant',content:data.answer});add(data.answer,'jarvis');speak(data.answer)}catch(err){add(err.message,'jarvis')}finally{status.textContent='● SISTEMA INICIALIZADO'}});
 document.querySelector('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('O reconhecimento de voz não está disponível neste navegador. Digite sua mensagem por enquanto.','jarvis');return}const rec=new SR();rec.lang='pt-BR';rec.onstart=()=>status.textContent='● ESCUTANDO';rec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';rec.onerror=()=>add('Não consegui acessar o microfone. Verifique a permissão do Safari.','jarvis');rec.onresult=e=>{input.value=e.results[0][0].transcript;document.querySelector('#form').requestSubmit()};rec.start()};
-if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;}
 </script></body></html>
