@@ -1,4 +1,4 @@
 {
-  "version": "50.0.0",
-  "notes": "JARVIS MAX 50.0: apagar mensagens individuais, busca e exportação de conversas, memória ampliada para 50 itens com pesquisa, briefing proativo local e diagnóstico da sessão. Planos ainda sem cobrança."
+  "version": "60.0.0",
+  "notes": "JARVIS MAX 60.0: contexto conversacional ampliado, pesquisa contextual em perguntas de acompanhamento, maior precisão sobre entidades e competições, orientação para verificar datas e fontes e transparência quando a busca não confirma um fato."
 }

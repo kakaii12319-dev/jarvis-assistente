@@ -613,8 +613,8 @@ body:not(.logged-out) .auth-screen{display:none}
 </script>
 <script>
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
-const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistory')||'[]');return Array.isArray(v)?v.slice(-8):[]}catch(e){return []}})();
-function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-8)))}catch(e){}}
+const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistory')||'[]');return Array.isArray(v)?v.slice(-16):[]}catch(e){return []}})();
+function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-16)))}catch(e){}}
 
 function renderMissionControl(){
  const host=document.querySelector('#missionMetrics');if(!host)return;host.innerHTML='';
@@ -1062,7 +1062,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
-  const activeSession=cloudSession();if(!activeSession?.access_token)throw new Error('Sua sessão não está ativa. Entre novamente para continuar.');const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+activeSession.access_token},body:JSON.stringify({messages:history.slice(-8),memory:loadMemories()})});
+  const activeSession=cloudSession();if(!activeSession?.access_token)throw new Error('Sua sessão não está ativa. Entre novamente para continuar.');const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+activeSession.access_token},body:JSON.stringify({messages:history.slice(-16),memory:loadMemories()})});
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Falha na conexão.')}
   if(!response.body||!response.body.getReader)throw new Error('Este navegador não conseguiu receber a resposta em tempo real. Atualize a página.');
   status.textContent='● J.A.R.V.I.S. RESPONDENDO';

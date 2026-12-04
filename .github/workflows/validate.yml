@@ -1,7 +1,7 @@
 name: Validate JARVIS
 on:
   push:
-    branches: [main, release/jarvis-max-50]
+    branches: [main, release/jarvis-max-50, release/jarvis-max-60]
   pull_request:
     branches: [main]
 jobs:
