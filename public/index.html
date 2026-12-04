@@ -198,6 +198,8 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .chart-track{height:9px;background:#0b2a3a;border-radius:8px;overflow:hidden}
 .chart-track i{display:block;height:100%;background:linear-gradient(90deg,#087b9d,#50dcff)}
 .repeat-select{width:100%;background:#061b29;color:#effaff;border:1px solid #15516a;border-radius:10px;padding:11px;font-size:14px}
+
+.mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.mission-metric{padding:15px 12px;border:1px solid #15516a;border-radius:13px;background:linear-gradient(145deg,#092638,#04121e)}.mission-metric small{display:block;color:#83adbf;font-size:10px;letter-spacing:.1em}.mission-metric strong{display:block;color:#a9f2ff;font:700 27px ui-monospace,monospace;margin:7px 0}.mission-metric span{color:#83adbf;font-size:10px}.mission-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mission-actions button{font-size:10px;padding:8px 5px}@media(max-width:390px){.mission-grid{gap:7px}.mission-metric{padding:12px 9px}}
 </style>
 </head>
 <body><main>
@@ -284,6 +286,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="launcher-tile"><button class="launcher-card" data-goto="customCommandsPage"><span>⌘</span><b>Comandos personalizados</b><small>Crie seus próprios atalhos</small></button></div>
 <div class="launcher-tile"><button class="launcher-card" data-goto="globalSearchPage"><span>⌕</span><b>Busca global</b><small>Pesquise em todos os módulos</small></button></div>
 <div class="launcher-tile"><button class="launcher-card" data-goto="historyPage"><span>◷</span><b>Histórico inteligente</b><small>Encontre conversas antigas</small></button></div>
+<div class="launcher-tile"><button class="launcher-card" data-goto="missionControlPage"><span>⬡</span><b>Central de missões</b><small>Visão geral da sua rotina e prioridades</small></button></div>
 </div></section></section>
 <section id="voicePage" class="page">
 <section class="hero">
@@ -355,6 +358,22 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <section id="mediaPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">ENTRETENIMENTO</div><p class="module-note">Abra seus serviços favoritos. O acesso pode exigir conta ou aplicativo instalado.</p><div class="module-grid"><button type="button" data-site="https://www.youtube.com">YouTube</button><button type="button" data-site="https://open.spotify.com">Spotify</button><button type="button" data-site="https://www.netflix.com">Netflix</button><button type="button" data-site="https://www.primevideo.com">Prime Video</button><button type="button" data-site="https://www.disneyplus.com">Disney+</button><button type="button" data-site="https://www.twitch.tv">Twitch</button></div></section></section>
 <section id="privacyPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">PRIVACIDADE E DADOS LOCAIS</div><p class="module-note">Exporte uma cópia dos dados salvos neste navegador. O arquivo pode conter memórias, agenda, tarefas, lembretes, finanças e conversas; guarde-o em local privado.</p><button id="exportJarvisData" type="button">EXPORTAR MEUS DADOS</button><div class="module-card" style="margin-top:12px"><label for="importJarvisData">IMPORTAR CÓPIA JSON</label><input id="importJarvisData" type="file" accept="application/json"><button id="importJarvisDataButton" type="button">RESTAURAR CÓPIA</button></div><button id="eraseJarvisData" type="button" style="margin-top:12px;background:linear-gradient(135deg,#8b3038,#5a1822);color:white">APAGAR TODOS OS DADOS LOCAIS</button><p class="module-note">Apagar dados é irreversível. Isso não apaga informações armazenadas em serviços externos.</p></section></section>
 <section id="diagnosticsPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">DIAGNÓSTICO DO SISTEMA</div><button id="runDiagnostics" type="button">EXECUTAR DIAGNÓSTICO</button><div id="diagnosticsContent" class="module-list" style="margin-top:12px"></div><p class="module-note">Os indicadores mostram recursos do navegador e a conexão com o servidor, não sensores internos do iPhone.</p></section></section>
+<section id="missionControlPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button>
+<section class="panel">
+<div class="panel-title">CENTRAL DE MISSÕES • JARVIS 10.0</div>
+<p class="module-note">Resumo local e atualizado dos seus compromissos, tarefas e lembretes. Os dados permanecem neste navegador.</p>
+<div id="missionMetrics" class="mission-grid"></div>
+<div class="mission-actions">
+<button class="secondary" type="button" data-goto="briefingPage">RESUMO DO DIA</button>
+<button class="secondary" type="button" data-goto="tasksPage">ABRIR TAREFAS</button>
+<button class="secondary" type="button" data-goto="agendaPage">ABRIR AGENDA</button>
+<button class="secondary" type="button" data-goto="remindersPage">ABRIR LEMBRETES</button>
+</div>
+<button id="refreshMissionControl" type="button" style="margin-top:12px">ATUALIZAR CENTRAL</button>
+<p class="module-note">A central organiza informações já salvas. Ela não monitora o iPhone nem executa ações externas sozinha.</p>
+</section>
+</section>
 
 </main>
 
@@ -367,9 +386,22 @@ let log=document.querySelector('#voiceLog');const messageLog=document.querySelec
 const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistory')||'[]');return Array.isArray(v)?v.slice(-8):[]}catch(e){return []}})();
 function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-8)))}catch(e){}}
 
+function renderMissionControl(){
+ const host=document.querySelector('#missionMetrics');if(!host)return;host.innerHTML='';
+ const today=new Date(),key=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ const tasks=readLocal(TASK_KEY),pending=tasks.filter(x=>!x.done).length,done=tasks.filter(x=>x.done).length;
+ const events=readLocal(AGENDA_KEY).filter(x=>x.date===key).length;
+ const reminders=readLocal(REMINDER_KEY).filter(x=>!x.fired).length;
+ const finance=readLocal(FINANCE_KEY),month=key.slice(0,7),entries=finance.filter(x=>(x.date||'').startsWith(month));
+ const income=entries.filter(x=>x.type==='income'||x.type==='entrada').reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const expense=entries.filter(x=>x.type!=='income'&&x.type!=='entrada').reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const cards=[['TAREFAS PENDENTES',pending,'Concluídas: '+done],['COMPROMISSOS HOJE',events,'Agenda local'],['LEMBRETES ATIVOS',reminders,'Salvos neste navegador'],['SALDO DO MÊS','R$ '+(income-expense).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),'Entradas menos gastos']];
+ cards.forEach(([label,value,note])=>{const card=document.createElement('div');card.className='mission-metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=String(value);const span=document.createElement('span');span.textContent=note;card.append(small,strong,span);host.append(card)});
+}
+document.querySelector('#refreshMissionControl').addEventListener('click',renderMissionControl);
 function showPage(target){
- const modulePages=['agendaPage','tasksPage','memoryPage','remindersPage','financePage','toolsPage','notesPage','listsPage','routinesPage','briefingPage','mediaPage','privacyPage','diagnosticsPage','customCommandsPage','globalSearchPage','historyPage'];const activeTab=modulePages.includes(target)?'modulesPage':target;document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===activeTab));
- if(target==='agendaPage')renderAgenda();if(target==='tasksPage')renderTasks();if(target==='memoryPage')renderMemories();if(target==='remindersPage')renderReminders();if(target==='financePage')renderFinance();if(target==='notesPage')renderNotes();if(target==='listsPage')renderLists();if(target==='routinesPage')renderRoutines();if(target==='briefingPage')renderBriefing();if(target==='diagnosticsPage')document.querySelector('#diagnosticsContent').innerHTML='';if(target==='customCommandsPage')renderCustomCommands();if(target==='globalSearchPage')renderGlobalSearch('');if(target==='historyPage')renderHistorySearch('');
+ const modulePages=['agendaPage','tasksPage','memoryPage','remindersPage','financePage','toolsPage','notesPage','listsPage','routinesPage','briefingPage','mediaPage','privacyPage','diagnosticsPage','customCommandsPage','globalSearchPage','historyPage','missionControlPage'];const activeTab=modulePages.includes(target)?'modulesPage':target;document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===activeTab));
+ if(target==='agendaPage')renderAgenda();if(target==='tasksPage')renderTasks();if(target==='memoryPage')renderMemories();if(target==='remindersPage')renderReminders();if(target==='financePage')renderFinance();if(target==='notesPage')renderNotes();if(target==='listsPage')renderLists();if(target==='routinesPage')renderRoutines();if(target==='briefingPage')renderBriefing();if(target==='diagnosticsPage')document.querySelector('#diagnosticsContent').innerHTML='';if(target==='customCommandsPage')renderCustomCommands();if(target==='globalSearchPage')renderGlobalSearch('');if(target==='historyPage')renderHistorySearch('');if(target==='missionControlPage')renderMissionControl();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
  if(target==='voicePage')log=voiceLog;else if(target==='messagePage')log=messageLog;
  if(target!=='voicePage'&&listening){listening=false;if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null;}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';}
@@ -700,10 +732,10 @@ function handleQuickCommand(text){
  quickNavigationTarget=null;
  const command=normalizeWakeName(text).replace(/^(?:jovi|jovem|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'').toLocaleLowerCase('pt-BR');
  const custom=readLocal(CUSTOM_COMMANDS_KEY).find(x=>x.trigger.toLocaleLowerCase('pt-BR')===command);if(custom){quickFollowupText=custom.action;return 'Executando seu comando personalizado, chefe.';}
- const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz|lembretes|finan[cç]as|ferramentas|clima|m[oó]dulos|central de m[oó]dulos|notas|anota[cç][oõ]es|listas|rotinas|resumo do dia|entretenimento|privacidade|diagn[oó]stico|comandos personalizados|busca global|hist[oó]rico)$/i);
+ const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz|lembretes|finan[cç]as|ferramentas|clima|m[oó]dulos|central de m[oó]dulos|notas|anota[cç][oõ]es|listas|rotinas|resumo do dia|entretenimento|privacidade|diagn[oó]stico|comandos personalizados|busca global|hist[oó]rico|central de miss[oõ]es|miss[oõ]es)$/i);
  if(nav){
   const key=nav[1].toLocaleLowerCase('pt-BR');
-  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage','lembretes':'remindersPage','finanças':'financePage','financas':'financePage','ferramentas':'toolsPage','clima':'toolsPage','módulos':'modulesPage','modulos':'modulesPage','central de módulos':'modulesPage','central de modulos':'modulesPage','notas':'notesPage','anotações':'notesPage','anotacoes':'notesPage','listas':'listsPage','rotinas':'routinesPage','resumo do dia':'briefingPage','entretenimento':'mediaPage','privacidade':'privacyPage','diagnóstico':'diagnosticsPage','diagnostico':'diagnosticsPage','comandos personalizados':'customCommandsPage','busca global':'globalSearchPage','histórico':'historyPage','historico':'historyPage'};
+  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage','lembretes':'remindersPage','finanças':'financePage','financas':'financePage','ferramentas':'toolsPage','clima':'toolsPage','módulos':'modulesPage','modulos':'modulesPage','central de módulos':'modulesPage','central de modulos':'modulesPage','notas':'notesPage','anotações':'notesPage','anotacoes':'notesPage','listas':'listsPage','rotinas':'routinesPage','resumo do dia':'briefingPage','entretenimento':'mediaPage','privacidade':'privacyPage','diagnóstico':'diagnosticsPage','diagnostico':'diagnosticsPage','comandos personalizados':'customCommandsPage','busca global':'globalSearchPage','histórico':'historyPage','historico':'historyPage','central de missões':'missionControlPage','central de missoes':'missionControlPage','missões':'missionControlPage','missoes':'missionControlPage'};
   const target=pages[key];
   if(target){quickNavigationTarget=target;return 'Abrindo a tela '+(key==='voz'||key==='conversa por voz'?'de voz':key)+', chefe.';}
  }
