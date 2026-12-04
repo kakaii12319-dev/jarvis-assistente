@@ -207,6 +207,29 @@ updateDashboardClock();setInterval(updateDashboardClock,1000);
 
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function normalizeWakeName(text){return text.replace(/^\s*jovem(?=[\s,;:.!?]|$)/i,'Jovi').trim();}
+const MEMORY_KEY='joviMemories';
+function loadMemories(){try{const value=JSON.parse(localStorage.getItem(MEMORY_KEY)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string').slice(0,30):[]}catch(e){return []}}
+function saveMemories(items){localStorage.setItem(MEMORY_KEY,JSON.stringify(items.slice(0,30)))}
+function handleMemoryCommand(text){
+ let command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim();
+ if(/^(?:o que você lembra|o que voce lembra|o que lembra|quais são suas memórias|quais sao suas memorias|liste as memórias|liste as memorias)$/i.test(command)){
+  const items=loadMemories();return items.length?'Estas são as informações que guardei:\n'+items.map((item,i)=>(i+1)+'. '+item).join('\n'):'Ainda não guardei nenhuma informação, chefe. Diga “Jovi, lembre que...” para salvar uma.';
+ }
+ if(/^(?:apague|limpe|esqueça|esqueca)\s+(?:todas?\s+as?\s+)?mem[oó]rias$/i.test(command)){
+  saveMemories([]);return 'Pronto, chefe. Apaguei todas as memórias salvas neste navegador.';
+ }
+ const forget=command.match(/^(?:esqueça|esqueca|apague)\s+(?:que\s+)?(.+)$/i);
+ if(forget){const target=forget[1].trim().toLocaleLowerCase('pt-BR');const items=loadMemories();const remaining=items.filter(item=>!item.toLocaleLowerCase('pt-BR').includes(target));if(remaining.length===items.length)return 'Não encontrei essa informação nas minhas memórias, chefe.';saveMemories(remaining);return 'Certo, chefe. Removi essa informação da minha memória.';}
+ const remember=command.match(/^(?:lembre(?:-se)?(?:\s+de)?|guarde|anote|salve na memória|salve na memoria)\s+(?:que\s+)?(.+)$/i);
+ if(remember){
+  const fact=remember[1].trim().replace(/[.!?]+$/,'');if(!fact)return 'O que você gostaria que eu guardasse, chefe?';
+  if(/\b(senha|password|token|chave\s*api|código de segurança|codigo de seguranca)\b/i.test(fact))return 'Por segurança, não vou guardar senhas, tokens ou códigos secretos.';
+  const items=loadMemories();if(items.some(item=>item.toLocaleLowerCase('pt-BR')===fact.toLocaleLowerCase('pt-BR')))return 'Essa informação já está salva na minha memória, chefe.';
+  if(items.length>=30)return 'Minha memória está cheia. Peça para apagar alguma informação antes de guardar outra.';
+  items.push(fact.slice(0,300));saveMemories(items);return 'Pode deixar, chefe. Vou lembrar disso nas próximas conversas neste navegador.';
+ }
+ return null;
+}
 function requestedSite(text){
  let normalized=text.trim().replace(/^(?:j\.?o\.?v\.?i\.?|jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
  normalized=normalized.replace(/[.!?]+$/,'').trim();
@@ -349,11 +372,12 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
+ const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});status.textContent='● J.A.R.V.I.S. FALANDO';speak(openingMessage,()=>{status.textContent='● ABRINDO SITE';window.location.assign(siteRequest.url)});return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8),memory:loadMemories()})});
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Falha na conexão.')}
   if(!response.body||!response.body.getReader)throw new Error('Este navegador não conseguiu receber a resposta em tempo real. Atualize a página.');
   status.textContent='● J.A.R.V.I.S. RESPONDENDO';
