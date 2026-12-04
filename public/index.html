@@ -484,13 +484,13 @@ document.querySelector('#voiceRate').oninput=updateSettingLabels;document.queryS
 document.querySelector('#saveSettings').onclick=()=>{localStorage.setItem('joviVoiceRate',document.querySelector('#voiceRate').value);localStorage.setItem('joviVoicePitch',document.querySelector('#voicePitch').value);add('Configurações de voz salvas, chefe.','jarvis')};
 renderAgenda();renderTasks();renderMemories();
 function handleQuickCommand(text){
- const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'');
- const nav=command.match(/^(?:abra|abrir|vá para|vai para|mude para|acesse|mostre)\s+(?:a\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz)$/i);
+ const command=normalizeWakeName(text).replace(/^(?:jovi|jovem|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'').toLocaleLowerCase('pt-BR');
+ const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz)$/i);
  if(nav){
   const key=nav[1].toLocaleLowerCase('pt-BR');
   const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage'};
-  const target=pages[key];showPage(target);
-  return 'Abrindo '+(key==='voz'||key==='conversa por voz'?'conversa por voz':key)+', chefe.';
+  const target=pages[key];
+  if(target){showPage(target);return 'Abrindo a tela '+(key==='voz'||key==='conversa por voz'?'de voz':key)+', chefe.';}
  }
  if(/^(?:que horas são|que horas sao|me diga as horas|qual é a hora|qual e a hora)$/i.test(command)){
   return 'Agora são '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+', chefe.';
