@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>J.A.R.V.I.S. — Assistente pessoal</title>
+<style>
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1725;--line:#17334a;--cyan:#51d9ff;--muted:#8ba6ba}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#102d43 0%,#071321 42%,#03070d 100%);color:#e9f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:28px 0 22px}
+header{display:flex;justify-content:space-between;align-items:center}.brand{letter-spacing:.22em;font-size:13px;font-weight:800;color:var(--cyan)}.status{font-size:11px;color:#9bd8e9;border:1px solid #1c536b;padding:7px 10px;border-radius:30px}
+.hero{text-align:center;padding:42px 0 26px}.orb{width:190px;height:190px;margin:0 auto 25px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#123d56 0%,#071c2d 48%,#06101b 70%);border:1px solid #28708e;box-shadow:0 0 25px #0e789b66,inset 0 0 35px #1ba8d533}
+.orb:before,.orb:after{content:"";position:absolute;border-radius:50%;inset:-11px;border:1px solid #35c8f477;animation:pulse 3s ease-in-out infinite}.orb:after{inset:-23px;border-color:#35c8f433;animation-delay:1.2s}
+.core{font-size:54px;color:var(--cyan);text-shadow:0 0 22px #3bcfff}.eyebrow{font-size:11px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase}.hero h1{font-size:28px;margin:10px 0 8px}.hero p{color:var(--muted);font-size:14px;margin:0}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.45}}
+.panel{background:#081522cc;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.panel-title{font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+#log{height:155px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}.jarvis{background:#10283a;border:1px solid #1c4a62;align-self:flex-start}.user{background:#123d50;align-self:flex-end}
+form{display:flex;gap:8px;margin-top:auto;padding-top:14px}input{min-width:0;flex:1;background:#091725;border:1px solid #21445c;border-radius:14px;padding:15px;color:white;font-size:16px;outline:none}button{border:0;border-radius:14px;background:linear-gradient(135deg,#37c8ef,#1686b8);color:#03111a;font-weight:800;padding:0 17px;font-size:14px}button.secondary{background:#10283a;color:#bcefff;border:1px solid #24516b;padding:13px}
+.actions{display:flex;gap:9px;margin-top:10px}.actions button{flex:1}.foot{text-align:center;color:#668397;font-size:11px;padding-top:15px}
+</style>
+</head>
+<body><main>
+<header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA INICIALIZADO</div></header>
+<section class="hero"><div class="orb"><div class="core">✳</div></div><div class="eyebrow">Assistente pessoal</div><h1>À sua disposição.</h1><p>Olá, chefe. Como posso ajudar?</p></section>
+<section class="panel"><div class="panel-title">Conversa</div><div id="log" aria-live="polite"><div class="msg jarvis">Sistemas básicos online. Ainda preciso ser conectado a um serviço de IA para responder perguntas de forma inteligente.</div></div></section>
+<div class="actions"><button class="secondary" type="button" id="voice">◉ Falar comigo</button><button class="secondary" type="button" id="stop">Parar voz</button></div>
+<form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
+<div class="foot">VERSÃO 0.1 • PROTÓTIPO LOCAL • AÇÕES externas exigem autorização</div>
+</main>
+<script>
+const log=document.querySelector('#log'),input=document.querySelector('#prompt'),status=document.querySelector('#status');
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight}
+function speak(text){if(!('speechSynthesis'in window)){add('A leitura em voz não está disponível neste navegador.','jarvis');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.96;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('pt-br')&&/male|masculino/i.test(x.name))||voices.find(x=>x.lang.toLowerCase().startsWith('pt-br'));if(v)u.voice=v;speechSynthesis.speak(u)}
+document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add(text,'user');input.value='';const answer='Recebi seu comando, chefe. Minha conexão com o cérebro de inteligência artificial será configurada na próxima etapa. Por enquanto, esta interface é um protótipo.';add(answer,'jarvis');speak(answer)});
+document.querySelector('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('O reconhecimento de voz não está disponível neste navegador. Use o campo de texto por enquanto.','jarvis');return}const rec=new SR();rec.lang='pt-BR';rec.onstart=()=>status.textContent='● ESCUTANDO';rec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';rec.onerror=()=>add('Não consegui acessar o microfone. Verifique a permissão do Safari.','jarvis');rec.onresult=e=>{input.value=e.results[0][0].transcript;document.querySelector('#form').requestSubmit()};rec.start()};
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+</script></body></html>
