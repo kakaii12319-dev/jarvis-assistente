@@ -80,13 +80,13 @@ document.querySelector('#form').addEventListener('submit',async e=>{
   while(true){
    const part=await reader.read();if(part.done)break;
    buffer+=decoder.decode(part.value,{stream:true});
-   const events=buffer.split('\\n\\n');buffer=events.pop()||'';
+   const events=buffer.split('\n\n');buffer=events.pop()||'';
    for(const event of events){
-    const line=event.split('\\n').find(x=>x.startsWith('data:'));if(!line)continue;
+    const line=event.split('\n').find(x=>x.startsWith('data:'));if(!line)continue;
     const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;
     const piece=JSON.parse(payload).text||'';if(!piece)continue;
     gotText=true;answer+=piece;pendingSpeech+=piece;reply.textContent=answer;log.scrollTop=log.scrollHeight;
-    let match;while((match=pendingSpeech.match(/^([\\s\\S]*?[.!?])\\s+/))){queueStreamSpeech(match[1]);pendingSpeech=pendingSpeech.slice(match[0].length)}
+    let match;while((match=pendingSpeech.match(/^([\s\S]*?[.!?])\s+/))){queueStreamSpeech(match[1]);pendingSpeech=pendingSpeech.slice(match[0].length)}
    }
   }
   if(!gotText)throw new Error('A IA não retornou uma resposta. Tente novamente.');
