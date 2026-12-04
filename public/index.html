@@ -1090,17 +1090,19 @@ document.querySelector("#cloudLogin")?.addEventListener("click",()=>cloudAuth("l
 function collectJarvisLocalData(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||key===CLOUD_SESSION_KEY||/token|secret|password|api.?key/i.test(key))continue;try{data[key]=JSON.parse(localStorage.getItem(key))}catch(e){data[key]=localStorage.getItem(key)}}return data;}
 async function cloudData(action,payload){const session=cloudSession();if(!session?.access_token)throw new Error("Entre na sua conta primeiro.");const response=await fetch("/api/cloud/data",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...(payload||{})})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Falha na sincronização.");return data;}
 async function hydrateCloudAccount(){
+ let loaded=false;jarvisCloudSyncPaused=true;
  try{
   const result=await cloudData("load");
   if(result.data&&typeof result.data==="object"){
+   loaded=true;
    for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key!==CLOUD_SESSION_KEY)localStorage.removeItem(key)}
    for(const [key,value] of Object.entries(result.data)){if(!/token|secret|password|api.?key/i.test(key))localStorage.setItem(key,typeof value==="string"?value:JSON.stringify(value))}
    cloudStatus("● Seus dados pessoais foram carregados da sua conta.");
   }else{
    cloudStatus("Conta pronta. Esta conta ainda não tem cópia na nuvem.");
-   scheduleCloudSync();
   }
  }catch(error){cloudStatus("Conta conectada, mas não foi possível carregar a nuvem: "+(error.message||"tente novamente."));}
+ finally{jarvisCloudSyncPaused=false;if(!loaded)scheduleCloudSync();}
 }
 let jarvisCloudSyncTimer=null,jarvisCloudSyncBusy=false,jarvisCloudSyncPending=false;
 function scheduleCloudSync(){
