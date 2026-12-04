@@ -68,6 +68,7 @@ function queueStreamSpeech(text){
 }
 document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
+ voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
  status.textContent='● CONECTANDO À IA';speechSynthesis.cancel();streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
@@ -136,7 +137,8 @@ let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
   }
  }
  document.querySelector('#voice').onclick=()=>{
-  if(voiceRequestPending){add('Ainda estou processando sua fala. Aguarde a resposta antes de falar novamente.','jarvis');return}
+  if(voiceRequestPending&&singleRec){add('Ainda estou ouvindo sua fala. Termine a frase e aguarde um instante.','jarvis');return}
+  if(voiceRequestPending&&!singleRec){voiceRequestPending=false;recognitionStarting=false}
   const wasListening=listening;listening=false;
   if(wasListening){document.querySelector('#listen').textContent='◎ Ativar escuta';if(continuousRec){try{continuousRec.stop()}catch(e){}}}
   if(singleRec){try{singleRec.abort()}catch(e){};singleRec=null;recognitionStarting=false}
