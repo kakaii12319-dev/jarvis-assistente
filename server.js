@@ -35,6 +35,11 @@ app.post("/api/chat", async (req, res) => {
       generationConfig: { temperature: 0.5, maxOutputTokens: 450 }
     };
 
+    // Ativa a pesquisa do Google somente quando o usuário pedir informações da internet/atualizadas.
+    const latestUserMessage = [...messages].reverse().find(m => m.role === "user")?.content || "";
+    const wantsWebSearch = /pesquis|na internet|na web|busc(ar|e)|procure|not[ií]cias|atualizad[oa]s?|pre[cç]o atual|cot[aã]ç[aã]o|hoje|agora/i.test(latestUserMessage);
+    if (wantsWebSearch) requestBody.tools = [{ google_search: {} }];
+
     // Streaming: mostra e fala a resposta conforme os primeiros trechos chegam.
     let upstream;
     let lastError = "";
@@ -67,6 +72,8 @@ app.post("/api/chat", async (req, res) => {
     res.flushHeaders?.();
 
     let buffer = "";
+    const sourceMap = new Map();
+    const searchQueries = new Set();
     for await (const chunk of upstream.body) {
       buffer += new TextDecoder().decode(chunk, { stream: true });
       const events = buffer.split(/\r?\n\r?\n/);
@@ -78,13 +85,23 @@ app.post("/api/chat", async (req, res) => {
           if (!payload || payload === "[DONE]") continue;
           try {
             const part = JSON.parse(payload);
-            const text = (part.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+            const candidate = part.candidates?.[0];
+            const text = (candidate?.content?.parts || []).map(p => p.text || "").join("");
             if (text) res.write(`data: ${JSON.stringify({ text })}\n\n`);
+            const grounding = candidate?.groundingMetadata;
+            for (const item of grounding?.groundingChunks || []) {
+              const web = item.web;
+              if (web?.uri) sourceMap.set(web.uri, { title: web.title || new URL(web.uri).hostname, url: web.uri });
+            }
+            for (const query of grounding?.webSearchQueries || []) searchQueries.add(query);
           } catch (parseError) {
             console.error("Erro ao interpretar trecho do Gemini:", parseError);
           }
         }
       }
+    }
+    if (sourceMap.size || searchQueries.size) {
+      res.write(`data: ${JSON.stringify({ sources: [...sourceMap.values()], suggestions: [...searchQueries] })}\n\n`);
     }
     res.write("data: [DONE]\n\n");
     res.end();
