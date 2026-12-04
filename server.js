@@ -20,7 +20,7 @@ function stripHtml(value) {
 function extractXmlTag(block, tag) {
   const match = block.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
   if (!match) return "";
-  return stripHtml(match[1].replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1"));
+  return stripHtml(match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1"));
 }
 async function searchRss(url) {
   const response = await fetch(url, {
@@ -32,17 +32,16 @@ async function searchRss(url) {
   });
   if (!response.ok) throw new Error("Busca RSS respondeu HTTP " + response.status);
   const xml = await response.text();
-  const items = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)];
+  const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
   return items.slice(0, 5).map(match => {
     const block = match[1];
-    let link = extractXmlTag(block, "link");
-    try { link = decodeHtml(link.trim()); } catch (_) {}
+    const link = extractXmlTag(block, "link").trim();
     return {
       title: extractXmlTag(block, "title"),
-      url: link,
+      url: decodeHtml(link),
       snippet: extractXmlTag(block, "description")
     };
-  }).filter(item => item.title && /^https?:\\/\\//i.test(item.url));
+  }).filter(item => item.title && /^https?:\/\//i.test(item.url));
 }
 async function searchWithoutGemini(query) {
   const encoded = encodeURIComponent(query);
@@ -61,7 +60,6 @@ async function searchWithoutGemini(query) {
       console.error("Fonte RSS indisponível:", error.message);
     }
   }
-  // Última tentativa: HTML do DuckDuckGo, caso os feeds RSS não respondam.
   try {
     const response = await fetch("https://html.duckduckgo.com/html/?q=" + encoded, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; JARVISAssistant/1.0)" },
@@ -69,8 +67,8 @@ async function searchWithoutGemini(query) {
     });
     if (!response.ok) throw new Error("DuckDuckGo respondeu HTTP " + response.status);
     const html = await response.text();
-    const links = [...html.matchAll(/<a[^>]*class=["']result__a["'][^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
-    const snippets = [...html.matchAll(/<(?:a|div)[^>]*class=["']result__snippet["'][^>]*>([\\s\\S]*?)<\\/(?:a|div)>/gi)];
+    const links = [...html.matchAll(/<a[^>]*class=["']result__a["'][^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+    const snippets = [...html.matchAll(/<(?:a|div)[^>]*class=["']result__snippet["'][^>]*>([\s\S]*?)<\/(?:a|div)>/gi)];
     const results = links.slice(0, 5).map((match, index) => {
       let target = decodeHtml(match[1]);
       try {
@@ -79,7 +77,7 @@ async function searchWithoutGemini(query) {
         target = decodeURIComponent(target);
       } catch (_) {}
       return { title: stripHtml(match[2]), url: target, snippet: stripHtml(snippets[index]?.[1] || "") };
-    }).filter(item => item.title && /^https?:\\/\\//i.test(item.url));
+    }).filter(item => item.title && /^https?:\/\//i.test(item.url));
     if (results.length) return results;
   } catch (error) {
     lastError = error;
