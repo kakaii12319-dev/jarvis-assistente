@@ -200,10 +200,89 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .repeat-select{width:100%;background:#061b29;color:#effaff;border:1px solid #15516a;border-radius:10px;padding:11px;font-size:14px}
 
 .mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.mission-metric{padding:15px 12px;border:1px solid #15516a;border-radius:13px;background:linear-gradient(145deg,#092638,#04121e)}.mission-metric small{display:block;color:#83adbf;font-size:10px;letter-spacing:.1em}.mission-metric strong{display:block;color:#a9f2ff;font:700 27px ui-monospace,monospace;margin:7px 0}.mission-metric span{color:#83adbf;font-size:10px}.mission-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mission-actions button{font-size:10px;padding:8px 5px}@media(max-width:390px){.mission-grid{gap:7px}.mission-metric{padding:12px 9px}}
+
+/* JARVIS CLOUD professional shell */
+body{padding-left:14px;padding-right:14px}
+body.logged-out main,body.logged-out #customCommandsPage,body.logged-out #globalSearchPage,body.logged-out #historyPage{visibility:hidden;pointer-events:none}
+.app-header{position:relative;z-index:30;padding:8px 2px 15px}
+.brand-wrap,.header-actions{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;border:1px solid #3b9dbb;border-radius:12px;display:grid;place-items:center;color:#78e5ff;background:linear-gradient(145deg,#123c53,#091b2a);font-size:22px;box-shadow:0 0 20px #29c5f533}
+.brand-subtitle{font-size:8px;letter-spacing:.18em;color:#7899ad;margin-top:3px}
+.header-actions{gap:8px}.header-actions .status{font-size:9px;padding:7px 9px}
+.header-icon{width:40px;height:40px;border-radius:14px;border:1px solid #2b536a;background:#0b1d2b;color:#b9f3ff;font-size:23px;display:grid;place-items:center}
+.profile-avatar{font-size:14px;font-weight:800;background:linear-gradient(145deg,#1c6684,#102c43);border-color:#4cb9d5}
+.menu-dots{font-size:27px}
+.main-nav{display:none!important}
+.app-menu{position:fixed;z-index:80;top:calc(env(safe-area-inset-top) + 68px);right:14px;width:min(290px,calc(100vw - 28px));max-height:75vh;overflow:auto;padding:12px;border:1px solid #28516a;border-radius:18px;background:#081725f5;box-shadow:0 18px 60px #000b;backdrop-filter:blur(18px)}
+.app-menu[hidden],.profile-panel[hidden]{display:none}
+.menu-heading{padding:9px 10px 5px;color:#6f9bb2;font-size:9px;letter-spacing:.16em}
+.app-menu button{display:flex;align-items:center;gap:13px;width:100%;padding:11px 10px;border:0;border-radius:10px;background:transparent;color:#c9e1ed;text-align:left;font-size:17px}
+.app-menu button span{font-size:13px}.app-menu button:active{background:#12334a}
+.profile-panel{position:fixed;z-index:90;inset:0;background:#020811d9;display:grid;place-items:center;padding:18px;backdrop-filter:blur(10px)}
+.profile-card{position:relative;width:min(420px,100%);padding:26px 20px 20px;border:1px solid #28536c;border-radius:22px;background:linear-gradient(160deg,#10283a,#07131f);box-shadow:0 20px 70px #000b}
+.profile-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#b8d8e7;font-size:28px}
+.profile-avatar-large{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;margin:4px auto 12px;background:linear-gradient(145deg,#1d7798,#123149);color:#e5fbff;font-size:28px;font-weight:800}
+.profile-card h2{text-align:center;margin:0 0 5px}.profile-email{text-align:center;color:#8eafc1;font-size:12px;margin:0 0 22px;overflow-wrap:anywhere}
+.profile-card label,.auth-card label{display:block;color:#8db2c5;font-size:9px;letter-spacing:.13em;margin:12px 0 6px}
+.profile-card input,.auth-card input{width:100%;padding:13px;border:1px solid #28485d;border-radius:12px;background:#06121e;color:#f4fbff;font-size:15px;margin-bottom:10px}
+.profile-card button:not(.profile-close){width:100%;margin-top:9px}
+.auth-screen{position:fixed;z-index:200;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(ellipse at 50% 15%,#16405a 0%,#091827 48%,#040a12 100%)}
+body:not(.logged-out) .auth-screen{display:none}
+.auth-brand{text-align:center;margin-bottom:26px}.auth-emblem{width:58px;height:58px;margin:0 auto 15px;border:1px solid #4bbbd9;border-radius:19px;display:grid;place-items:center;color:#8cecff;font-size:34px;box-shadow:0 0 32px #25bde755;background:#0c2b40}
+.auth-kicker{font-size:9px;letter-spacing:.25em;color:#8acfe1}.auth-brand h1{font-size:27px;letter-spacing:.22em;margin:8px 0;color:#e9faff}.auth-brand p{color:#9bb8c8;font-size:13px;margin:0}
+.auth-card{width:min(430px,100%);padding:22px;border:1px solid #244a63;border-radius:22px;background:#091725ed;box-shadow:0 24px 80px #0008}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:#06111c;margin-bottom:20px}
+.auth-tabs button{padding:10px;border:0;border-radius:9px;background:transparent;color:#8faebe;font-size:13px}
+.auth-tabs button.active{background:#153c53;color:#d9f8ff}
+.auth-card h2{font-size:21px;margin:0 0 6px}.auth-card>p{font-size:12px;color:#92adbd;margin:0 0 18px}
+.auth-card #authSubmit{width:100%;margin-top:10px;padding:14px;border-radius:12px}
+.auth-status{min-height:32px;text-align:center;color:#8eb8ca!important;font-size:11px!important;margin:12px 0 0!important}
+.auth-footer{margin-top:25px;color:#54788d;font-size:8px;letter-spacing:.2em}
+@media(max-width:420px){.header-actions .status{display:none}.auth-card{padding:19px}.app-menu{top:calc(env(safe-area-inset-top) + 62px)}}
+
 </style>
 </head>
-<body><main>
-<header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA INICIALIZADO</div></header>
+<body class="logged-out"><main>
+<section id="authScreen" class="auth-screen">
+<div class="auth-brand"><div class="auth-emblem">✳</div><div class="auth-kicker">PERSONAL INTELLIGENCE</div><h1>J.A.R.V.I.S.</h1><p>Sua central pessoal começa aqui.</p></div>
+<div class="auth-card">
+<div class="auth-tabs"><button id="authTabLogin" class="active" type="button">Entrar</button><button id="authTabSignup" type="button">Criar conta</button></div>
+<h2 id="authTitle">Bem-vindo de volta</h2><p id="authDescription">Entre na sua conta para acessar seu JARVIS.</p>
+<label for="authName" id="authNameLabel" hidden>SEU NOME</label><input id="authName" maxlength="40" autocomplete="name" placeholder="Seu nome" hidden>
+<label for="authEmail">E-MAIL</label><input id="authEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+<label for="authPassword">SENHA</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+<button id="authSubmit" type="button">ENTRAR</button>
+<p id="authStatus" class="auth-status" aria-live="polite">Acesso seguro à sua conta.</p>
+</div><div class="auth-footer">JARVIS CLOUD · ACESSO SEGURO</div>
+</section>
+<header class="app-header"><div class="brand-wrap"><div class="brand-mark">✳</div><div><div class="brand">J.A.R.V.I.S.</div><div class="brand-subtitle">PERSONAL INTELLIGENCE</div></div></div><div class="header-actions"><div class="status" id="status">● SISTEMA INICIALIZADO</div><button id="profileOpen" class="header-icon profile-avatar" type="button" aria-label="Abrir perfil">U</button><button id="menuToggle" class="header-icon menu-dots" type="button" aria-label="Abrir menu" aria-expanded="false">⋮</button></div></header>
+<div id="appMenu" class="app-menu" hidden>
+<div class="menu-heading">NAVEGAÇÃO</div>
+<button type="button" data-menu-page="dashboardPage">⌂ <span>Painel</span></button>
+<button type="button" data-menu-page="voicePage">◉ <span>Conversa por voz</span></button>
+<button type="button" data-menu-page="messagePage">▤ <span>Chat</span></button>
+<button type="button" data-menu-page="modulesPage">▦ <span>Central de módulos</span></button>
+<div class="menu-heading">ORGANIZAÇÃO</div>
+<button type="button" data-menu-page="missionControlPage">◎ <span>Central de missões</span></button>
+<button type="button" data-menu-page="agendaPage">▣ <span>Agenda</span></button>
+<button type="button" data-menu-page="tasksPage">✓ <span>Tarefas</span></button>
+<button type="button" data-menu-page="remindersPage">◷ <span>Lembretes</span></button>
+<button type="button" data-menu-page="financePage">＄ <span>Finanças</span></button>
+<button type="button" data-menu-page="notesPage">▤ <span>Notas</span></button>
+<button type="button" data-menu-page="settingsPage">⚙ <span>Ajustes</span></button>
+</div>
+<div id="profilePanel" class="profile-panel" hidden>
+<div class="profile-card">
+<button id="profileClose" class="profile-close" type="button" aria-label="Fechar">×</button>
+<div class="profile-avatar-large" id="profileInitial">U</div>
+<h2>Meu perfil</h2><p id="profileEmail" class="profile-email"></p>
+<label for="profileName">NOME DE EXIBIÇÃO</label>
+<input id="profileName" maxlength="40" placeholder="Como devemos chamar você?">
+<button id="profileSave" type="button">SALVAR PERFIL</button>
+<button id="profileSignOut" class="secondary" type="button">SAIR DA CONTA</button>
+<p class="module-note">Seu perfil e seus dados ficam associados à sua conta.</p>
+</div>
+</div>
 <nav class="mode-tabs main-nav" aria-label="Navegação principal da J.A.R.V.I.S.">
 <button type="button" class="mode-tab active" data-page="dashboardPage">⌂ PAINEL</button>
 <button type="button" class="mode-tab" data-page="voicePage">◉ VOZ</button>
@@ -336,16 +415,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 </section>
 <section id="settingsPage" class="page">
 
-<div class="panel" id="cloudAccountPanel">
-<div class="panel-title">CONTA JARVIS CLOUD</div>
-<p class="module-note">Crie sua conta ou entre para guardar uma cópia dos dados deste navegador na sua conta privada.</p>
-<label for="cloudEmail">E-MAIL</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="seu@email.com" style="width:100%;margin:7px 0 12px">
-<label for="cloudPassword">SENHA</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres" style="width:100%;margin:7px 0 12px">
-<div class="module-grid"><button id="cloudSignup" type="button">CRIAR CONTA</button><button id="cloudLogin" class="secondary" type="button">ENTRAR</button></div>
-<div id="cloudAccountStatus" class="module-note" aria-live="polite" style="margin-top:10px">Você ainda não entrou.</div>
-<div id="cloudSyncControls" style="display:none;margin-top:12px"><button id="cloudSave" type="button" style="width:100%">SALVAR CÓPIA NA NUVEM</button><button id="cloudLoad" class="secondary" type="button" style="width:100%;margin-top:8px">RESTAURAR CÓPIA DA NUVEM</button><button id="cloudLogout" class="secondary" type="button" style="width:100%;margin-top:8px">SAIR DA CONTA</button></div>
-<p class="module-note">A restauração substitui os dados locais do JARVIS neste navegador. Faça uma cópia antes de restaurar. Nunca compartilhe sua senha.</p>
-</div>
+<div class="panel" id="cloudAccountPanel"><div class="panel-title">JARVIS CLOUD</div><p class="module-note">Sua conta está protegida. Gerencie seu perfil pelo ícone no topo e use as opções de backup abaixo.</p><div id="cloudAccountStatus" class="module-note" aria-live="polite"></div><div id="cloudSyncControls" style="margin-top:12px"><button id="cloudSave" type="button" style="width:100%">SALVAR CÓPIA NA NUVEM</button><button id="cloudLoad" class="secondary" type="button" style="width:100%;margin-top:8px">RESTAURAR CÓPIA DA NUVEM</button></div></div>
 
 <section class="panel">
 <div class="panel-title">PERSONALIZAÇÃO</div>
@@ -915,5 +985,23 @@ document.querySelector("#cloudSave")?.addEventListener("click",async()=>{cloudSt
 document.querySelector("#cloudLoad")?.addEventListener("click",async()=>{if(!confirm("Restaurar a cópia da nuvem? Os dados locais atuais deste navegador serão substituídos."))return;cloudStatus("Carregando sua cópia...");try{const result=await cloudData("load");if(!result.data){cloudStatus("Ainda não existe uma cópia salva na nuvem.");return}for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key!==CLOUD_SESSION_KEY)localStorage.removeItem(key)}for(const [key,value] of Object.entries(result.data)){if(/token|secret|password|api.?key/i.test(key))continue;localStorage.setItem(key,typeof value==="string"?value:JSON.stringify(value))}cloudStatus("Cópia restaurada. Atualize a página para recarregar todos os módulos.");}catch(e){cloudStatus(e.message);}});
 document.querySelector("#cloudLogout")?.addEventListener("click",()=>{localStorage.removeItem(CLOUD_SESSION_KEY);renderCloudSession();});
 renderCloudSession();
+
+let authMode="login";
+function setAuthMode(mode){authMode=mode;const signup=mode==="signup";document.querySelector("#authTabLogin").classList.toggle("active",!signup);document.querySelector("#authTabSignup").classList.toggle("active",signup);document.querySelector("#authTitle").textContent=signup?"Crie sua conta":"Bem-vindo de volta";document.querySelector("#authDescription").textContent=signup?"Crie seu acesso pessoal ao JARVIS CLOUD.":"Entre na sua conta para acessar seu JARVIS.";document.querySelector("#authNameLabel").hidden=!signup;document.querySelector("#authName").hidden=!signup;document.querySelector("#authPassword").autocomplete=signup?"new-password":"current-password";document.querySelector("#authSubmit").textContent=signup?"CRIAR MINHA CONTA":"ENTRAR";document.querySelector("#authStatus").textContent=signup?"Use um e-mail válido e uma senha com pelo menos 8 caracteres.":"Acesso seguro à sua conta."}
+document.querySelector("#authTabLogin").addEventListener("click",()=>setAuthMode("login"));
+document.querySelector("#authTabSignup").addEventListener("click",()=>setAuthMode("signup"));
+async function submitAuth(){const email=document.querySelector("#authEmail").value.trim(),password=document.querySelector("#authPassword").value,name=document.querySelector("#authName").value.trim();const status=document.querySelector("#authStatus");if(!email||!password){status.textContent="Informe seu e-mail e sua senha.";return}if(authMode==="signup"&&password.length<8){status.textContent="A senha precisa ter pelo menos 8 caracteres.";return}status.textContent=authMode==="signup"?"Criando sua conta...":"Entrando...";try{const response=await fetch("/api/auth/"+authMode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível concluir.");if(data.session?.access_token){localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify({...data.session,email:data.user?.email||email}));if(name)localStorage.setItem("jarvisProfileName",name);document.body.classList.remove("logged-out");renderCloudSession();renderProfile();status.textContent="Acesso autorizado."}else{status.textContent=data.message||"Conta criada. Confirme seu e-mail e depois entre.";setAuthMode("login")}}catch(e){status.textContent=e.message||"Falha na conexão."}}
+document.querySelector("#authSubmit").addEventListener("click",submitAuth);
+function renderProfile(){const session=cloudSession(),name=localStorage.getItem("jarvisProfileName")||"Usuário",initial=(name.trim()[0]||session?.email?.[0]||"U").toUpperCase();document.querySelector("#profileOpen").textContent=initial;document.querySelector("#profileInitial").textContent=initial;document.querySelector("#profileEmail").textContent=session?.email||"";document.querySelector("#profileName").value=localStorage.getItem("jarvisProfileName")||"";}
+function openProfile(){renderProfile();document.querySelector("#profilePanel").hidden=false;closeAppMenu()}
+function closeAppMenu(){document.querySelector("#appMenu").hidden=true;document.querySelector("#menuToggle").setAttribute("aria-expanded","false")}
+document.querySelector("#profileOpen").addEventListener("click",openProfile);
+document.querySelector("#profileClose").addEventListener("click",()=>document.querySelector("#profilePanel").hidden=true);
+document.querySelector("#profileSave").addEventListener("click",()=>{const name=document.querySelector("#profileName").value.trim();if(!name){document.querySelector("#profileName").focus();return}localStorage.setItem("jarvisProfileName",name);renderProfile();document.querySelector("#profilePanel").hidden=true});
+document.querySelector("#profileSignOut").addEventListener("click",()=>{localStorage.removeItem(CLOUD_SESSION_KEY);document.querySelector("#profilePanel").hidden=true;document.body.classList.add("logged-out");setAuthMode("login");document.querySelector("#authStatus").textContent="Você saiu da sua conta."});
+document.querySelector("#menuToggle").addEventListener("click",()=>{const menu=document.querySelector("#appMenu"),opening=menu.hidden;menu.hidden=!opening;document.querySelector("#menuToggle").setAttribute("aria-expanded",String(opening))});
+document.querySelectorAll("[data-menu-page]").forEach(button=>button.addEventListener("click",()=>{showPage(button.dataset.menuPage);closeAppMenu()}));
+document.addEventListener("click",event=>{if(!event.target.closest("#appMenu")&&!event.target.closest("#menuToggle"))closeAppMenu();});
+const initialCloudSession=cloudSession();if(initialCloudSession?.access_token){document.body.classList.remove("logged-out");renderProfile()}else{document.body.classList.add("logged-out");setAuthMode("login")}
 
 </script></body></html>
