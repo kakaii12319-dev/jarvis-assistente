@@ -9,7 +9,7 @@ app.use(express.json({ limit: "30kb" }));
 app.use("/api/", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }));
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "jarvis-assistente", aiKeyConfigured: Boolean(process.env.GEMINI_API_KEY) }));
+app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "jarvis-assistente", aiKeyConfigured: Boolean(process.env.GEMINI_API_KEY), cloudConfigured: supabaseConfigured() }));
 
 function decodeHtml(value) {
   return value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
@@ -101,6 +101,67 @@ function sendSearchFallback(res, results, query) {
   res.write("data: [DONE]\n\n");
   res.end();
 }
+
+
+function supabaseHeaders(token) {
+  return { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + (token || process.env.SUPABASE_PUBLISHABLE_KEY), "Content-Type": "application/json" };
+}
+function supabaseConfigured() {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY);
+}
+async function verifySupabaseUser(token) {
+  if (!token || !supabaseConfigured()) throw new Error("Sessão inválida ou Supabase não configurado.");
+  const response = await fetch(process.env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", { headers: supabaseHeaders(token), signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error("Sua sessão expirou. Entre novamente.");
+  return response.json();
+}
+app.post("/api/auth/signup", async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128) return res.status(400).json({ error: "Informe um e-mail válido e uma senha com pelo menos 8 caracteres." });
+    const response = await fetch(process.env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/signup", { method: "POST", headers: supabaseHeaders(), body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15000) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.msg || data.message || data.error_description || data.error || "Não foi possível criar a conta." });
+    res.json({ user: data.user || data, session: data.access_token ? { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at } : null, message: data.access_token ? "Conta criada e acesso liberado." : "Conta criada. Confirme seu e-mail e depois entre no JARVIS." });
+  } catch (error) { res.status(503).json({ error: error.message || "Serviço de cadastro indisponível." }); }
+});
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+    if (!email || !password || password.length > 128) return res.status(400).json({ error: "Informe e-mail e senha." });
+    const response = await fetch(process.env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=password", { method: "POST", headers: supabaseHeaders(), body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15000) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.msg || data.message || data.error_description || data.error || "E-mail ou senha incorretos." });
+    res.json({ user: data.user, session: { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at } });
+  } catch (error) { res.status(503).json({ error: error.message || "Serviço de login indisponível." }); }
+});
+app.post("/api/cloud/data", async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
+    const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    const user = await verifySupabaseUser(token);
+    const base = process.env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/jarvis_data";
+    const headers = { ...supabaseHeaders(token), "Content-Profile": "public", "Accept-Profile": "public" };
+    if (req.body.action === "load") {
+      const response = await fetch(base + "?select=data&user_id=eq." + encodeURIComponent(user.id), { headers, signal: AbortSignal.timeout(15000) });
+      const rows = await response.json().catch(() => []);
+      if (!response.ok) return res.status(response.status).json({ error: "Não foi possível carregar seus dados da nuvem." });
+      return res.json({ data: rows[0]?.data || null });
+    }
+    if (req.body.action === "save") {
+      const data = req.body.data;
+      if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 900000) return res.status(400).json({ error: "Backup inválido ou maior que o limite permitido." });
+      const response = await fetch(base + "?on_conflict=user_id", { method: "POST", headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: user.id, data, updated_at: new Date().toISOString() }), signal: AbortSignal.timeout(15000) });
+      if (!response.ok) { const detail = await response.text(); console.error("Supabase save failed:", response.status, detail); return res.status(502).json({ error: "Não foi possível salvar os dados. Confira a tabela e as políticas RLS." }); }
+      return res.json({ success: true });
+    }
+    return res.status(400).json({ error: "Ação de nuvem inválida." });
+  } catch (error) { res.status(401).json({ error: error.message || "Não foi possível validar sua sessão." }); }
+});
 
 app.post("/api/chat", async (req, res) => {
   try {
