@@ -24,26 +24,39 @@ app.post("/api/chat", async (req, res) => {
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }]
     }));
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", {
-      method: "POST",
-      headers: {
-        "x-goog-api-key": process.env.GEMINI_API_KEY,
-        "Content-Type": "application/json"
+    const requestBody = {
+      systemInstruction: {
+        parts: [{ text: "Você é J.A.R.V.I.S., assistente pessoal em português do Brasil. Fale com clareza, educação e um toque tecnológico, chamando o usuário de chefe ocasionalmente. Você pode orientar e planejar tarefas, mas não afirme que executou ações externas. Antes de qualquer ação externa, compra, envio, publicação, exclusão ou alteração importante, explique o que fará e peça autorização explícita. Nunca peça senhas, tokens ou chaves secretas no chat." }]
       },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: "Você é J.A.R.V.I.S., assistente pessoal em português do Brasil. Fale com clareza, educação e um toque tecnológico, chamando o usuário de chefe ocasionalmente. Você pode orientar e planejar tarefas, mas não afirme que executou ações externas. Antes de qualquer ação externa, compra, envio, publicação, exclusão ou alteração importante, explique o que fará e peça autorização explícita. Nunca peça senhas, tokens ou chaves secretas no chat." }]
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
+    };
+
+    // Tenta primeiro o modelo Flash-Lite atual e usa outro modelo como reserva
+    // quando o primeiro estiver temporariamente sobrecarregado.
+    let response;
+    let data;
+    let lastError;
+    for (const model of ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]) {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+          "Content-Type": "application/json"
         },
-        contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
-      })
-    });
-    const data = await response.json();
+        body: JSON.stringify(requestBody)
+      });
+      data = await response.json();
+      if (response.ok) break;
+      lastError = data?.error?.message || "A API não informou o motivo.";
+      const retryable = [429, 500, 502, 503, 504].includes(response.status);
+      if (!retryable) break;
+      console.error(`Gemini model ${model} indisponível (HTTP ${response.status}); tentando reserva.`);
+    }
     if (!response.ok) {
       console.error("Gemini API error:", data);
-      const apiMessage = data?.error?.message || "A API não informou o motivo.";
       const apiStatus = data?.error?.status || "ERRO_GEMINI";
-      return res.status(502).json({ error: `Gemini HTTP ${response.status} (${apiStatus}): ${apiMessage}` });
+      return res.status(502).json({ error: `A IA está temporariamente indisponível nos modelos principal e reserva. ${apiStatus}: ${lastError}` });
     }
     const answer = (data.candidates?.[0]?.content?.parts || []).map(item => item.text || "").join("\n").trim();
     if (!answer) return res.status(502).json({ error: "A IA não retornou uma resposta. Tente novamente." });
