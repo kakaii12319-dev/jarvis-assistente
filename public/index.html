@@ -510,10 +510,10 @@ let quickNavigationTarget=null;
 function handleQuickCommand(text){
  quickNavigationTarget=null;
  const command=normalizeWakeName(text).replace(/^(?:jovi|jovem|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'').toLocaleLowerCase('pt-BR');
- const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz)$/i);
+ const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz|lembretes|finan[cç]as|ferramentas|clima)$/i);
  if(nav){
   const key=nav[1].toLocaleLowerCase('pt-BR');
-  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage'};
+  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage','lembretes':'remindersPage','finanças':'financePage','financas':'financePage','ferramentas':'toolsPage','clima':'toolsPage'};
   const target=pages[key];
   if(target){quickNavigationTarget=target;return 'Abrindo a tela '+(key==='voz'||key==='conversa por voz'?'de voz':key)+', chefe.';}
  }
@@ -535,6 +535,8 @@ function handleQuickCommand(text){
  if(/^(?:quantas memórias tenho|quantas memorias tenho|quantas coisas você lembra|quantas coisas voce lembra)$/i.test(command)){
   return 'Tenho '+loadMemories().length+' informações salvas na memória deste navegador, chefe.';
  }
+ if(/^(?:quais são meus lembretes|quais sao meus lembretes|listar lembretes|meus lembretes)$/i.test(command)){const items=readLocal(REMINDER_KEY).filter(x=>!x.fired).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return items.length?'Seus próximos lembretes: '+items.map(x=>x.title+' em '+x.date+' às '+x.time).join('; '):'Você não tem lembretes pendentes, chefe.'}
+ if(/^(?:quanto gastei|resumo financeiro|como estão minhas finanças|como estao minhas financas)$/i.test(command)){const items=readLocal(FINANCE_KEY),income=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),expense=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);return 'Seu resumo financeiro registrado: entradas '+money(income)+', gastos '+money(expense)+', saldo '+money(income-expense)+'.'}
  return null;
 }
 function handleOrganizerCommand(text){
