@@ -206,6 +206,7 @@ function updateDashboardClock(){
 updateDashboardClock();setInterval(updateDashboardClock,1000);
 
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
+function normalizeWakeName(text){return text.replace(/^\s*jovem(?=[\s,;:.!?]|$)/i,'Jovi').trim();}
 function requestedSite(text){
  let normalized=text.trim().replace(/^(?:j\.?o\.?v\.?i\.?|jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
  normalized=normalized.replace(/[.!?]+$/,'').trim();
@@ -270,7 +271,7 @@ function startContinuous(){
   };
   rec.onend=()=>{
    if(continuousRec===rec)continuousRec=null;
-   const message=finalText.trim();
+   const message=normalizeWakeName(finalText);
    if(message&&listening){
     processingResponse=true;input.value=message;
     setTimeout(()=>document.querySelector('#form').requestSubmit(),120);
@@ -411,7 +412,7 @@ let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
     if(singleRec===rec)singleRec=null;
     recognitionStarting=false;
     if(status.textContent==='● ESCUTANDO')status.textContent='● SISTEMA INICIALIZADO';
-    const message=finalText.trim();
+    const message=normalizeWakeName(finalText);
     if(message&&!submitted){
      submitted=true;voiceRequestPending=false;input.value=message;
      setTimeout(()=>document.querySelector('#form').requestSubmit(),180);
