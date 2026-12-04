@@ -189,8 +189,8 @@ function startContinuous(){
  }
 }
 document.querySelector('#listen').onclick=()=>{listening=!listening;document.querySelector('#listen').textContent=listening?'■ Desativar escuta':'◎ Ativar escuta';document.querySelector('#voice').textContent=listening?'■ Conversa automática ativa':'◉ Iniciar conversa';if(listening){processingResponse=false;startContinuous()}else{if(continuousRec){try{continuousRec.stop()}catch(e){}}status.textContent='● SISTEMA INICIALIZADO'}};
-function speak(text){
- if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');processingResponse=false;return}
+function speak(text,onComplete){
+ if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');processingResponse=false;if(onComplete)onComplete();return}
  if(!text||!text.trim()){processingResponse=false;return}
  try{
   if(speakingNow)speechSynthesis.cancel();
@@ -211,7 +211,7 @@ function speak(text){
   const voice=selectedVoice();let index=0,failed=false;
   function speakNext(){
    if(index>=chunks.length){
-    speakingNow=false;processingResponse=false;
+    speakingNow=false;processingResponse=false;if(onComplete){const done=onComplete;onComplete=null;done();}
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
     return;
    }
@@ -220,7 +220,7 @@ function speak(text){
    u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
    u.onend=()=>{if(!failed)speakNext()};
    u.onerror=e=>{
-    if(failed)return;failed=true;speakingNow=false;processingResponse=false;
+    if(failed)return;failed=true;speakingNow=false;processingResponse=false;if(onComplete){const done=onComplete;onComplete=null;done();}
     add('O iPhone interrompeu a reprodução da voz ('+(e.error||'erro de voz')+').','jarvis');
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
    };
@@ -232,7 +232,7 @@ function speak(text){
   warmup.onend=()=>speakNext();
   warmup.onerror=()=>speakNext();
   speechSynthesis.speak(warmup);speechSynthesis.resume();
- }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}
+ }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis');if(onComplete)onComplete()}
 }
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
 document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');
@@ -251,7 +251,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
- const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});speak(openingMessage);setTimeout(()=>{window.location.assign(siteRequest.url)},1300);status.textContent='● ABRINDO SITE';return;}
+ const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});status.textContent='● J.A.R.V.I.S. FALANDO';speak(openingMessage,()=>{status.textContent='● ABRINDO SITE';window.location.assign(siteRequest.url)});return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
