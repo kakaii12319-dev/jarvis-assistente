@@ -240,6 +240,20 @@ body:not(.logged-out) .auth-screen{display:none}
 .auth-footer{margin-top:25px;color:#54788d;font-size:8px;letter-spacing:.2em}
 @media(max-width:420px){.header-actions .status{display:none}.auth-card{padding:19px}.app-menu{top:calc(env(safe-area-inset-top) + 62px)}}
 
+
+/* JARVIS CLOUD 10.4 — navegação compacta e identidade do perfil */
+.header-actions .status{display:none}
+.profile-avatar{overflow:hidden;padding:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.menu-user{display:flex;align-items:center;gap:11px;padding:11px;margin:2px 2px 9px;border:1px solid #1b617b;border-radius:13px;background:linear-gradient(135deg,#0b2a3d,#071725);cursor:pointer}
+.menu-user-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#12506b;color:#dffaff;font-weight:800}
+.menu-user-avatar img{width:100%;height:100%;object-fit:cover}
+.menu-user b,.menu-user small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.menu-user b{font-size:13px;color:#e8faff}.menu-user small{font-size:10px;color:#83adbf;margin-top:3px}
+.menu-chevron{margin-left:auto;color:#6dddf7;font-size:25px}
+.app-menu button{min-height:42px}
+.app-menu button:focus-visible,.menu-user:focus-visible{outline:2px solid #50dcff;outline-offset:2px}
+.foot{padding:20px 8px 12px;letter-spacing:.12em;font-size:9px}
 </style>
 </head>
 <body class="logged-out"><main>
@@ -257,18 +271,32 @@ body:not(.logged-out) .auth-screen{display:none}
 </section>
 <header class="app-header"><div class="brand-wrap"><div class="brand-mark">✳</div><div><div class="brand">J.A.R.V.I.S.</div><div class="brand-subtitle">PERSONAL INTELLIGENCE</div></div></div><div class="header-actions"><div class="status" id="status">● SISTEMA INICIALIZADO</div><button id="profileOpen" class="header-icon profile-avatar" type="button" aria-label="Abrir perfil">U</button><button id="menuToggle" class="header-icon menu-dots" type="button" aria-label="Abrir menu" aria-expanded="false">⋮</button></div></header>
 <div id="appMenu" class="app-menu" hidden>
-<div class="menu-heading">NAVEGAÇÃO</div>
-<button type="button" data-menu-page="dashboardPage">⌂ <span>Painel</span></button>
+<div class="menu-user" role="button" tabindex="0" id="menuProfileOpen"><span class="menu-user-avatar" id="menuUserAvatar">U</span><span><b id="menuUserName">Meu perfil</b><small id="menuUserEmail">Conta JARVIS CLOUD</small></span><span class="menu-chevron">›</span></div>
+<div class="menu-heading">PRINCIPAL</div>
+<button type="button" data-menu-page="dashboardPage">⌂ <span>Painel inicial</span></button>
 <button type="button" data-menu-page="voicePage">◉ <span>Conversa por voz</span></button>
-<button type="button" data-menu-page="messagePage">▤ <span>Chat</span></button>
-<button type="button" data-menu-page="modulesPage">▦ <span>Central de módulos</span></button>
-<div class="menu-heading">ORGANIZAÇÃO</div>
+<button type="button" data-menu-page="messagePage">▤ <span>Chat inteligente</span></button>
+<button type="button" data-menu-page="modulesPage">▦ <span>Todos os módulos</span></button>
+<div class="menu-heading">PRODUTIVIDADE</div>
 <button type="button" data-menu-page="missionControlPage">◎ <span>Central de missões</span></button>
 <button type="button" data-menu-page="agendaPage">▣ <span>Agenda</span></button>
 <button type="button" data-menu-page="tasksPage">✓ <span>Tarefas</span></button>
 <button type="button" data-menu-page="remindersPage">◷ <span>Lembretes</span></button>
 <button type="button" data-menu-page="financePage">＄ <span>Finanças</span></button>
 <button type="button" data-menu-page="notesPage">▤ <span>Notas</span></button>
+<button type="button" data-menu-page="listsPage">☷ <span>Listas e compras</span></button>
+<button type="button" data-menu-page="routinesPage">⟳ <span>Rotinas</span></button>
+<button type="button" data-menu-page="briefingPage">▤ <span>Resumo do dia</span></button>
+<div class="menu-heading">INTELIGÊNCIA</div>
+<button type="button" data-menu-page="memoryPage">◈ <span>Memória</span></button>
+<button type="button" data-menu-page="customCommandsPage">⌘ <span>Comandos personalizados</span></button>
+<button type="button" data-menu-page="globalSearchPage">⌕ <span>Busca global</span></button>
+<button type="button" data-menu-page="historyPage">◷ <span>Histórico</span></button>
+<button type="button" data-menu-page="mediaPage">▷ <span>Mídia</span></button>
+<div class="menu-heading">SISTEMA</div>
+<button type="button" data-menu-page="toolsPage">⌁ <span>Ferramentas</span></button>
+<button type="button" data-menu-page="privacyPage">◇ <span>Privacidade e backup</span></button>
+<button type="button" data-menu-page="diagnosticsPage">▥ <span>Diagnóstico</span></button>
 <button type="button" data-menu-page="settingsPage">⚙ <span>Ajustes</span></button>
 </div>
 <div id="profilePanel" class="profile-panel" hidden>
@@ -298,7 +326,7 @@ body:not(.logged-out) .auth-screen{display:none}
 <div class="dash-clock" id="dashTime">--:--:--</div>
 <div class="dash-date" id="dashDate">Carregando data...</div>
 <div class="dash-orb"><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div><div class="core">✳</div></div>
-<h1>J.A.R.V.I.S.</h1><p>Central de comando. À sua disposição, chefe.</p>
+<h1>J.A.R.V.I.S.</h1><p>Central de comando. À sua disposição, <span id="dashboardUserName">chefe</span>.</p>
 <div class="dash-status"><span><i></i> INTELIGÊNCIA ONLINE</span><span><i></i> SISTEMA OPERACIONAL</span></div>
 </section>
 <div class="dash-section-title">ACESSO RÁPIDO</div>
@@ -434,7 +462,7 @@ body:not(.logged-out) .auth-screen{display:none}
 <button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">FERRAMENTAS DO J.A.R.V.I.S.</div><div class="module-card"><label for="timerMinutes">TEMPORIZADOR (MINUTOS)</label><input id="timerMinutes" type="number" min="1" max="180" value="5"><div class="dash-clock" id="timerDisplay" style="font-size:42px;text-align:center;margin:12px 0">05:00</div><div class="module-grid"><button id="startTimer" type="button">INICIAR</button><button id="pauseTimer" class="secondary" type="button">PAUSAR</button><button id="resetTimer" class="secondary" type="button">ZERAR</button></div></div><div class="module-card" style="margin-top:12px"><label for="weatherCity">PREVISÃO DO TEMPO</label><input id="weatherCity" placeholder="Digite sua cidade"><button id="checkWeather" type="button">CONSULTAR CLIMA</button><div id="weatherResult" class="module-note">Informe uma cidade para consultar as condições atuais.</div></div>
 <div class="module-card" style="margin-top:12px"><label for="calcExpression">CALCULADORA</label><input id="calcExpression" inputmode="decimal" placeholder="Ex.: (25*4)+10"><button id="calculateNow" type="button">CALCULAR</button><div id="calcResult" class="module-note">Resultado aparecerá aqui.</div></div>
 <div class="module-card" style="margin-top:12px"><label>CONVERSOR DE UNIDADES</label><input id="convertValue" type="number" placeholder="Valor"><div class="module-grid"><select id="convertFrom" aria-label="Unidade de origem"><option value="km">km</option><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option><option value="mi">milhas</option><option value="ft">pés</option><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option><option value="l">L</option><option value="ml">mL</option></select><select id="convertTo" aria-label="Unidade de destino"><option value="m">m</option><option value="km">km</option><option value="cm">cm</option><option value="mm">mm</option><option value="mi">milhas</option><option value="ft">pés</option><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option><option value="l">L</option><option value="ml">mL</option></select></div><button id="convertNow" type="button">CONVERTER</button><div id="convertResult" class="module-note">Resultado aparecerá aqui.</div></div>
-<div class="module-card" style="margin-top:12px"><label>CRONÔMETRO</label><div id="stopwatchDisplay" class="dash-clock" style="font-size:30px;text-align:center">00:00:00.00</div><div class="module-grid"><button id="stopwatchStart" type="button">INICIAR</button><button id="stopwatchPause" class="secondary" type="button">PAUSAR</button><button id="stopwatchReset" class="secondary" type="button">ZERAR</button></div></div><p class="module-note">O temporizador avisa enquanto a página estiver aberta. A previsão usa dados meteorológicos públicos.</p></section></section><div class="foot">VERSÃO 2.2 • CENTRAL DE COMANDO STARK • J.A.R.V.I.S. ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
+<div class="module-card" style="margin-top:12px"><label>CRONÔMETRO</label><div id="stopwatchDisplay" class="dash-clock" style="font-size:30px;text-align:center">00:00:00.00</div><div class="module-grid"><button id="stopwatchStart" type="button">INICIAR</button><button id="stopwatchPause" class="secondary" type="button">PAUSAR</button><button id="stopwatchReset" class="secondary" type="button">ZERAR</button></div></div><p class="module-note">O temporizador avisa enquanto a página estiver aberta. A previsão usa dados meteorológicos públicos.</p></section></section><div class="foot">J.A.R.V.I.S. CLOUD • VERSÃO 10.3 • CONEXÃO SEGURA</div>
 <section id="notesPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">CADERNO PESSOAL</div><div class="module-card"><label for="noteTitle">TÍTULO</label><input id="noteTitle" maxlength="80" placeholder="Ex.: Ideia para o projeto"><label for="noteBody">ANOTAÇÃO</label><textarea id="noteBody" rows="4" placeholder="Escreva sua nota..." style="width:100%;background:#061b29;border:1px solid #15516a;border-radius:10px;padding:11px;color:#effaff;font:15px/1.5 inherit"></textarea><button id="saveNote" type="button">SALVAR NOTA</button></div><div id="notesList" class="module-list" style="margin-top:12px"></div><p class="module-note">As notas ficam neste navegador. Não são sincronizadas com iCloud.</p></section></section>
 <section id="listsPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">LISTAS E COMPRAS</div><div class="module-card"><label for="listName">NOME DA LISTA</label><input id="listName" placeholder="Ex.: Mercado"><label for="listItemText">NOVO ITEM</label><input id="listItemText" placeholder="Ex.: Leite"><button id="addListItem" type="button">ADICIONAR ITEM</button></div><div id="listsContent" class="module-list" style="margin-top:12px"></div><p class="module-note">Listas salvas localmente neste navegador.</p></section></section>
 <section id="routinesPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">ROTINAS PERSONALIZADAS</div><div class="module-card"><label for="routineName">NOME DA ROTINA</label><input id="routineName" placeholder="Ex.: Começar o dia"><label for="routineCommand">COMANDO A EXECUTAR</label><input id="routineCommand" placeholder="Ex.: JARVIS, faça meu resumo do dia"><button id="saveRoutine" type="button">SALVAR ROTINA</button></div><div id="routinesList" class="module-list" style="margin-top:12px"></div><p class="module-note">As rotinas são atalhos manuais: toque em Executar. O Safari não permite que esta página execute rotinas em segundo plano.</p></section></section>
@@ -994,10 +1022,12 @@ document.querySelector("#authTabLogin").addEventListener("click",()=>setAuthMode
 document.querySelector("#authTabSignup").addEventListener("click",()=>setAuthMode("signup"));
 async function submitAuth(){const email=document.querySelector("#authEmail").value.trim(),password=document.querySelector("#authPassword").value,name=document.querySelector("#authName").value.trim();const status=document.querySelector("#authStatus");if(!email||!password){status.textContent="Informe seu e-mail e sua senha.";return}if(authMode==="signup"&&password.length<8){status.textContent="A senha precisa ter pelo menos 8 caracteres.";return}status.textContent=authMode==="signup"?"Criando sua conta...":"Entrando...";try{const response=await fetch("/api/auth/"+authMode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível concluir.");if(data.session?.access_token){localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify({...data.session,email:data.user?.email||email}));if(name)localStorage.setItem("jarvisProfileName",name);document.body.classList.remove("logged-out");renderCloudSession();renderProfile();status.textContent="Acesso autorizado."}else{status.textContent=data.message||"Conta criada. Confirme seu e-mail e depois entre.";setAuthMode("login")}}catch(e){status.textContent=e.message||"Falha na conexão."}}
 document.querySelector("#authSubmit").addEventListener("click",submitAuth);
-function renderProfile(){const session=cloudSession(),name=localStorage.getItem("jarvisProfileName")||"Usuário",initial=(name.trim()[0]||session?.email?.[0]||"U").toUpperCase(),photo=localStorage.getItem("jarvisProfilePhoto");document.querySelector("#profileOpen").textContent=initial;const avatar=document.querySelector("#profileAvatarView");avatar.innerHTML=photo?"<img alt='Foto do perfil' src='"+photo+"'>":initial;document.querySelector("#profileEmail").textContent=session?.email||"";document.querySelector("#profileName").value=localStorage.getItem("jarvisProfileName")||"";}
+function renderProfile(){const session=cloudSession(),name=localStorage.getItem("jarvisProfileName")||"Usuário",initial=(name.trim()[0]||session?.email?.[0]||"U").toUpperCase(),photo=localStorage.getItem("jarvisProfilePhoto");const topAvatar=document.querySelector("#profileOpen");topAvatar.replaceChildren();if(photo){const img=document.createElement("img");img.alt="Foto do perfil";img.src=photo;topAvatar.appendChild(img)}else topAvatar.textContent=initial;const avatar=document.querySelector("#profileAvatarView");avatar.replaceChildren();if(photo){const img=document.createElement("img");img.alt="Foto do perfil";img.src=photo;avatar.appendChild(img)}else avatar.textContent=initial;const menuAvatar=document.querySelector("#menuUserAvatar");menuAvatar.replaceChildren();if(photo){const img=document.createElement("img");img.alt="";img.src=photo;menuAvatar.appendChild(img)}else menuAvatar.textContent=initial;document.querySelector("#menuUserName").textContent=localStorage.getItem("jarvisProfileName")||"Meu perfil";document.querySelector("#menuUserEmail").textContent=session?.email||"Conta JARVIS CLOUD";document.querySelector("#dashboardUserName").textContent=localStorage.getItem("jarvisProfileName")||"chefe";document.querySelector("#profileEmail").textContent=session?.email||"";document.querySelector("#profileName").value=localStorage.getItem("jarvisProfileName")||"";}
 function openProfile(){renderProfile();document.querySelector("#profilePanel").hidden=false;closeAppMenu()}
 function closeAppMenu(){document.querySelector("#appMenu").hidden=true;document.querySelector("#menuToggle").setAttribute("aria-expanded","false")}
 document.querySelector("#profileOpen").addEventListener("click",openProfile);
+document.querySelector("#menuProfileOpen").addEventListener("click",openProfile);
+document.querySelector("#menuProfileOpen").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openProfile()}});
 document.querySelector("#profileClose").addEventListener("click",()=>document.querySelector("#profilePanel").hidden=true);
 document.querySelector("#profilePhoto").addEventListener("change",event=>{const file=event.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2097152){alert("Escolha uma imagem JPG, PNG ou WEBP de até 2 MB.");event.target.value="";return}const reader=new FileReader();reader.onload=()=>{localStorage.setItem("jarvisProfilePhoto",reader.result);renderProfile()};reader.readAsDataURL(file)});
 document.querySelector("#profileSave").addEventListener("click",async()=>{const name=document.querySelector("#profileName").value.trim();if(!name){document.querySelector("#profileName").focus();return}localStorage.setItem("jarvisProfileName",name);const session=cloudSession();try{const response=await fetch("/api/auth/profile",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({display_name:name})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível salvar o nome na conta.");}catch(error){alert(error.message+" A foto e o nome continuam salvos neste aparelho.");}renderProfile();document.querySelector("#profilePanel").hidden=true});
