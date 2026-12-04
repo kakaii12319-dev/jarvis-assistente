@@ -286,7 +286,7 @@ const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistor
 function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-8)))}catch(e){}}
 
 function showPage(target){
- document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===target));
+ const modulePages=['agendaPage','tasksPage','memoryPage','remindersPage','financePage','toolsPage'];const activeTab=modulePages.includes(target)?'modulesPage':target;document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===activeTab));
  if(target==='agendaPage')renderAgenda();if(target==='tasksPage')renderTasks();if(target==='memoryPage')renderMemories();if(target==='remindersPage')renderReminders();if(target==='financePage')renderFinance();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
  if(target==='voicePage')log=voiceLog;else if(target==='messagePage')log=messageLog;
