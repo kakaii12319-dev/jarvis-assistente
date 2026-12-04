@@ -1,4 +1,4 @@
 {
-  "version": "40.1.0",
-  "notes": "JARVIS MAX 40.1: botão para limpar conversas de voz e texto, com confirmação; preserva memórias, agenda e tarefas."
+  "version": "50.0.0",
+  "notes": "JARVIS MAX 50.0: apagar mensagens individuais, busca e exportação de conversas, memória ampliada para 50 itens com pesquisa, briefing proativo local e diagnóstico da sessão. Planos ainda sem cobrança."
 }
