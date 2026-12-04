@@ -166,6 +166,22 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .module-back{align-self:flex-start;min-height:37px;margin:5px 0 7px;padding:7px 12px;font-size:10px;letter-spacing:.06em;background:#061b29;color:#83eaff;border:1px solid #15516a;box-shadow:none}
 @media(max-width:390px){.main-nav .mode-tab{font-size:9px;padding:4px 1px}.module-category{padding:11px}.launcher-grid{gap:7px}.launcher-card{min-height:91px;padding:10px}}
 
+
+/* Busca e favoritos da central */
+.module-search{display:flex;align-items:center;gap:9px;padding:0 12px;margin:8px 0 10px;border:1px solid #17617a;border-radius:13px;background:#041724;min-height:48px}
+.module-search>span{font-size:22px;color:#5bdfff}
+.module-search input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:11px 0!important;color:#e8faff}
+.module-search>button{border:0;background:transparent;color:#8edcf1;font-size:23px;padding:5px 8px}
+.module-filters{display:flex;gap:8px;margin-bottom:4px}
+.module-filter{flex:1;min-height:37px;border:1px solid #15516a;border-radius:10px;background:#061a27;color:#8cb8c9;font-size:10px;letter-spacing:.08em;box-shadow:none}
+.module-filter.active{background:#0a3448;color:#a8f0ff;border-color:#32b9dc}
+.module-search-status{font-size:10px;color:#83aebe;margin:7px 2px 10px}
+.launcher-tile{position:relative;min-width:0}
+.launcher-tile .launcher-card{width:100%;height:100%;padding-right:34px}
+.module-favorite{position:absolute;right:7px;top:7px;width:29px;height:29px;padding:0;border:1px solid #17536a;border-radius:9px;background:#061a27;color:#7daec0;font-size:18px;box-shadow:none}
+.module-favorite.active{color:#ffe08a;border-color:#8c7131;background:#332a12}
+.launcher-tile[hidden],.module-category[hidden]{display:none!important}
+
 </style>
 </head>
 <body><main>
@@ -206,18 +222,21 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 </section>
 </section>
 <section id="modulesPage" class="page">
-<section class="modules-heading"><div class="eyebrow">STARK INDUSTRIES // MODULE DIRECTORY</div><h2>Central de módulos</h2><p>Todos os recursos organizados por categoria, chefe.</p></section>
+<section class="modules-heading"><div class="eyebrow">STARK INDUSTRIES // MODULE DIRECTORY</div><h2>Central de módulos</h2><p>Encontre seus recursos rapidamente, chefe.</p></section>
+<div class="module-search"><span>⌕</span><input id="moduleSearch" type="search" placeholder="Buscar agenda, tarefas, clima..." aria-label="Buscar módulos"><button id="clearModuleSearch" type="button" aria-label="Limpar busca">×</button></div>
+<div class="module-filters" role="group" aria-label="Filtrar módulos"><button type="button" class="module-filter active" data-filter="all">TODOS</button><button type="button" class="module-filter" data-filter="favorites">★ FAVORITOS</button></div>
+<p id="moduleSearchStatus" class="module-search-status" aria-live="polite">6 módulos disponíveis</p>
 <section class="module-category"><div class="module-category-title"><span>◷</span><div><b>ORGANIZAÇÃO PESSOAL</b><small>Planeje seu dia e acompanhe o que importa</small></div></div><div class="launcher-grid">
-<button class="launcher-card" data-goto="agendaPage"><span>◷</span><b>Agenda</b><small>Compromissos e horários</small></button>
-<button class="launcher-card" data-goto="tasksPage"><span>✓</span><b>Tarefas</b><small>Lista e prioridades</small></button>
-<button class="launcher-card" data-goto="remindersPage"><span>◉</span><b>Lembretes</b><small>Alertas programados</small></button>
+<div class="launcher-tile"><button class="launcher-card" data-goto="agendaPage"><span>◷</span><b>Agenda</b><small>Compromissos e horários</small></button><button type="button" class="module-favorite" data-favorite="agendaPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
+<div class="launcher-tile"><button class="launcher-card" data-goto="tasksPage"><span>✓</span><b>Tarefas</b><small>Lista e prioridades</small></button><button type="button" class="module-favorite" data-favorite="tasksPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
+<div class="launcher-tile"><button class="launcher-card" data-goto="remindersPage"><span>◉</span><b>Lembretes</b><small>Alertas programados</small></button><button type="button" class="module-favorite" data-favorite="remindersPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
 </div></section>
 <section class="module-category"><div class="module-category-title"><span>▣</span><div><b>INFORMAÇÕES PESSOAIS</b><small>Memórias e controle financeiro</small></div></div><div class="launcher-grid">
-<button class="launcher-card" data-goto="memoryPage"><span>▣</span><b>Memória</b><small>Preferências e informações</small></button>
-<button class="launcher-card" data-goto="financePage"><span>＄</span><b>Finanças</b><small>Entradas, gastos e saldo</small></button>
+<div class="launcher-tile"><button class="launcher-card" data-goto="memoryPage"><span>▣</span><b>Memória</b><small>Preferências e informações</small></button><button type="button" class="module-favorite" data-favorite="memoryPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
+<div class="launcher-tile"><button class="launcher-card" data-goto="financePage"><span>＄</span><b>Finanças</b><small>Entradas, gastos e saldo</small></button><button type="button" class="module-favorite" data-favorite="financePage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
 </div></section>
 <section class="module-category"><div class="module-category-title"><span>⌁</span><div><b>FERRAMENTAS</b><small>Utilitários e consultas rápidas</small></div></div><div class="launcher-grid">
-<button class="launcher-card" data-goto="toolsPage"><span>⌁</span><b>Ferramentas</b><small>Clima e temporizador</small></button>
+<div class="launcher-tile"><button class="launcher-card" data-goto="toolsPage"><span>⌁</span><b>Ferramentas</b><small>Clima e temporizador</small></button><button type="button" class="module-favorite" data-favorite="toolsPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
 </div></section>
 </section>
 <section id="voicePage" class="page">
@@ -294,6 +313,37 @@ function showPage(target){
 }
 document.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>showPage(tab.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.goto)));
+
+const MODULE_FAVORITES_KEY='jarvisModuleFavorites';
+function readModuleFavorites(){try{const v=JSON.parse(localStorage.getItem(MODULE_FAVORITES_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function updateModuleFavorites(){const favorites=readModuleFavorites();document.querySelectorAll('.module-favorite').forEach(button=>{const active=favorites.includes(button.dataset.favorite);button.classList.toggle('active',active);button.textContent=active?'★':'☆';button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Remover dos favoritos':'Adicionar aos favoritos')})}
+let activeModuleFilter='all';
+function filterModuleCards(){
+ const query=(document.querySelector('#moduleSearch').value||'').trim().toLocaleLowerCase('pt-BR');
+ const favorites=readModuleFavorites();let visible=0;
+ document.querySelectorAll('.module-category').forEach(category=>{
+  let categoryVisible=0;
+  category.querySelectorAll('.launcher-tile').forEach(tile=>{
+   const button=tile.querySelector('.launcher-card'),id=button.dataset.goto;
+   const matchesText=button.textContent.toLocaleLowerCase('pt-BR').includes(query);
+   const matchesFavorite=activeModuleFilter!=='favorites'||favorites.includes(id);
+   const show=matchesText&&matchesFavorite;
+   tile.hidden=!show;if(show){visible++;categoryVisible++}
+  });
+  category.hidden=categoryVisible===0;
+ });
+ document.querySelector('#moduleSearchStatus').textContent=visible+' módulo(s) encontrado(s)';
+}
+document.querySelector('#moduleSearch').addEventListener('input',filterModuleCards);
+document.querySelector('#clearModuleSearch').addEventListener('click',()=>{document.querySelector('#moduleSearch').value='';filterModuleCards();document.querySelector('#moduleSearch').focus()});
+document.querySelectorAll('.module-filter').forEach(button=>button.addEventListener('click',()=>{activeModuleFilter=button.dataset.filter;document.querySelectorAll('.module-filter').forEach(item=>item.classList.toggle('active',item===button));filterModuleCards()}));
+document.querySelectorAll('.module-favorite').forEach(button=>button.addEventListener('click',()=>{
+ const id=button.dataset.favorite;let favorites=readModuleFavorites();favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ try{localStorage.setItem(MODULE_FAVORITES_KEY,JSON.stringify(favorites))}catch(e){}
+ updateModuleFavorites();filterModuleCards();
+}));
+updateModuleFavorites();filterModuleCards();
+
 document.querySelectorAll('[data-site]').forEach(button=>button.addEventListener('click',()=>{status.textContent='● ABRINDO SITE';window.location.assign(button.dataset.site)}));
 function updateDashboardClock(){
  const now=new Date();
