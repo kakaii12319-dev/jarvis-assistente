@@ -118,6 +118,23 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 const log=document.querySelector('#log'),input=document.querySelector('#prompt'),status=document.querySelector('#status');
 const history=[];
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
+function requestedSite(text){
+ const match=text.match(/^\\s*(?:jarvis[, ]*)?(?:abra|abrir|abre|acesse|acessar|entre em)\\s+(?:o\\s+)?(?:site\\s+)?(.+?)\\s*[.!?]*\\s*$/i);
+ if(!match)return null;
+ let target=match[1].trim().replace(/[.!?]+$/,'').trim();
+ const known={'google':'https://www.google.com','youtube':'https://www.youtube.com','instagram':'https://www.instagram.com','whatsapp':'https://web.whatsapp.com','facebook':'https://www.facebook.com','tiktok':'https://www.tiktok.com','x':'https://x.com','twitter':'https://x.com','wikipedia':'https://pt.wikipedia.org','gmail':'https://mail.google.com','netflix':'https://www.netflix.com','spotify':'https://open.spotify.com'};
+ const key=target.toLowerCase().replace(/^www\\./,'').replace(/\\.com\\.br$|\\.com$|\\.org$|\\.net$/,'');
+ if(known[key])return {name:target,url:known[key]};
+ if(!/^(?:https?:\\/\\/)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:\\/[^\\s]*)?$/i.test(target))return null;
+ try{const url=new URL(/^https?:\\/\\//i.test(target)?target:'https://'+target);if(url.protocol!=='https:'||!url.hostname.includes('.'))return null;return {name:target,url:url.href}}catch(_){return null}
+}
+function confirmOpenSite(site){
+ const card=document.createElement('div');card.className='msg jarvis';card.style.maxWidth='100%';
+ const label=document.createElement('div');label.textContent='Chefe, você autoriza abrir '+site.name+'?';card.appendChild(label);
+ const button=document.createElement('button');button.type='button';button.textContent='✓ Confirmar e abrir';button.style.marginTop='12px';button.style.width='100%';
+ button.onclick=()=>{const opened=window.open(site.url,'_blank','noopener,noreferrer');if(!opened){const link=document.createElement('a');link.href=site.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Toque aqui para abrir '+site.name;link.style.display='block';link.style.marginTop='10px';link.style.color='#51d9ff';card.appendChild(link)}button.disabled=true;button.textContent='Solicitação enviada';};
+ card.appendChild(button);log.appendChild(card);log.scrollTop=log.scrollHeight;
+}
 const voiceChoice=document.querySelector('#voiceChoice'),voiceNote=document.querySelector('#voiceNote');
 let availableVoices=[];
 function refreshVoices(){
@@ -233,6 +250,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
+ const siteRequest=requestedSite(text);if(siteRequest){add('Entendido, chefe. Posso abrir esse site após sua confirmação.','jarvis');confirmOpenSite(siteRequest);history.push({role:'assistant',content:'Identifiquei um pedido para abrir '+siteRequest.name+'. Solicitei confirmação antes de abrir.'});processingResponse=false;status.textContent='● SISTEMA INICIALIZADO';return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
