@@ -230,6 +230,29 @@ function handleMemoryCommand(text){
  }
  return null;
 }
+function autoRememberPreference(text){
+ const command=normalizeWakeName(text).replace(/^(?:jovi|j\\.?a\\.?r\\.?v\\.?i\\.?s\\.?)\\s*[,;:\\-]*\\s*/i,'').trim().replace(/[.!?]+$/,'');
+ if(!command||/\\b(senha|password|token|chave\\s*api|código|codigo|saúde|saude|doença|doenca|remédio|remedio|diagnóstico|diagnostico|religião|religiao|política|politica|partido|sexualidade|orientação sexual|orientacao sexual|crime|processo criminal)\\b/i.test(command))return null;
+ const rules=[
+  [/^minha comida favorita é (.+)$/i, m=>'A comida favorita do usuário é '+m[1]+'.'],
+  [/^meu prato favorito é (.+)$/i, m=>'O prato favorito do usuário é '+m[1]+'.'],
+  [/^minha bebida favorita é (.+)$/i, m=>'A bebida favorita do usuário é '+m[1]+'.'],
+  [/^meu filme favorito é (.+)$/i, m=>'O filme favorito do usuário é '+m[1]+'.'],
+  [/^minha série favorita é (.+)$/i, m=>'A série favorita do usuário é '+m[1]+'.'],
+  [/^minha música favorita é (.+)$/i, m=>'A música favorita do usuário é '+m[1]+'.'],
+  [/^(?:eu )?gosto de (.+)$/i, m=>'O usuário gosta de '+m[1]+'.'],
+  [/^(?:eu )?não gosto de (.+)$/i, m=>'O usuário não gosta de '+m[1]+'.'],
+  [/^(?:eu )?prefiro (.+)$/i, m=>'O usuário prefere '+m[1]+'.'],
+  [/^meu hobby é (.+)$/i, m=>'O hobby do usuário é '+m[1]+'.']
+ ];
+ let fact=null;
+ for(const [pattern,build] of rules){const match=command.match(pattern);if(match){fact=build(match).slice(0,300);break;}}
+ if(!fact)return null;
+ const items=loadMemories();
+ const duplicate=items.some(item=>item.toLocaleLowerCase('pt-BR')===fact.toLocaleLowerCase('pt-BR'));
+ if(duplicate||items.length>=30)return null;
+ items.push(fact);saveMemories(items);return fact;
+}
 function requestedSite(text){
  let normalized=text.trim().replace(/^(?:j\.?o\.?v\.?i\.?|jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
  normalized=normalized.replace(/[.!?]+$/,'').trim();
@@ -373,6 +396,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
  const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
+ const rememberedFact=autoRememberPreference(text);if(rememberedFact)add('Anotei essa preferência na memória, chefe.','jarvis');
  const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});status.textContent='● J.A.R.V.I.S. FALANDO';speak(openingMessage,()=>{status.textContent='● ABRINDO SITE';window.location.assign(siteRequest.url)});return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
