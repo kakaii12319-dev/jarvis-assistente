@@ -86,7 +86,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
     const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;
     const piece=JSON.parse(payload).text||'';if(!piece)continue;
     gotText=true;answer+=piece;pendingSpeech+=piece;reply.textContent=answer;log.scrollTop=log.scrollHeight;
-    let match;while((match=pendingSpeech.match(/^([\s\S]*?[.!?])\s+/))){queueStreamSpeech(match[1]);pendingSpeech=pendingSpeech.slice(match[0].length)}
+    // A resposta será falada inteira ao final para evitar falhas de fila no Safari do iPhone.
    }
   }
   if(!gotText)throw new Error('A IA não retornou uma resposta. Tente novamente.');
