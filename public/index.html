@@ -90,8 +90,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
    }
   }
   if(!gotText)throw new Error('A IA não retornou uma resposta. Tente novamente.');
-  if(pendingSpeech.trim())queueStreamSpeech(pendingSpeech);
-  history.push({role:'assistant',content:answer});streamSpeechDone=true;
+  history.push({role:'assistant',content:answer});streamSpeechDone=true;speak(answer);
   if(!speechSynthesis.speaking&&!speechSynthesis.pending&&listening)startContinuous();
  }catch(err){reply.textContent=err.message;streamSpeechDone=true}
  finally{status.textContent='● SISTEMA INICIALIZADO'}
