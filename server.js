@@ -5,7 +5,7 @@ const path = require("path");
 const app = express();
 // Render runs behind a reverse proxy; trust the first proxy hop.
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "30kb" }));
+app.use(express.json({ limit: "1mb" }));
 app.use("/api/", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }));
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
