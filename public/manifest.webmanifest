@@ -1,0 +1,20 @@
+{
+  "name": "J.A.R.V.I.S. — Assistente pessoal",
+  "short_name": "JARVIS",
+  "description": "Central pessoal inteligente J.A.R.V.I.S.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#02070d",
+  "theme_color": "#050b14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
