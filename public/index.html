@@ -128,7 +128,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .dash-disclaimer{font-size:10px;line-height:1.4;color:#688b9d;margin:13px 0 0}
 
 
-/* Jovi 2.0 modules */
+/* JARVIS 2.0 modules */
 .mode-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mode-tab{font-size:10px;padding:6px 2px;min-height:42px}
 .module-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -226,16 +226,16 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 </section>
 </section>
 <section id="memoryPage" class="page">
-<section class="panel"><div class="panel-title">MEMÓRIA DO JOVI</div><p class="module-note">Informações guardadas no armazenamento local deste navegador. Não guarde senhas, tokens ou dados secretos.</p><div id="memoryList" class="module-list"></div><button id="clearMemories" class="secondary" type="button" style="width:100%;margin-top:12px">APAGAR TODAS AS MEMÓRIAS</button></section>
+<section class="panel"><div class="panel-title">MEMÓRIA DO J.A.R.V.I.S.</div><p class="module-note">Informações guardadas no armazenamento local deste navegador. Não guarde senhas, tokens ou dados secretos.</p><div id="memoryList" class="module-list"></div><button id="clearMemories" class="secondary" type="button" style="width:100%;margin-top:12px">APAGAR TODAS AS MEMÓRIAS</button></section>
 </section>
 <section id="settingsPage" class="page">
 <section class="panel">
 <div class="panel-title">PERSONALIZAÇÃO</div>
-<div class="module-card"><label for="voiceRate">VELOCIDADE DA VOZ <span id="rateValue">1,03×</span></label><input class="settings-range" id="voiceRate" type="range" min="0.8" max="1.2" step="0.01" value="1.03"><label for="voicePitch">TONALIDADE DA VOZ <span id="pitchValue">1,00</span></label><input class="settings-range" id="voicePitch" type="range" min="0.8" max="1.2" step="0.01" value="1"><p class="module-note">A voz disponível depende do iOS e do Safari. Estes ajustes não instalam novas vozes.</p><button id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button></div>
-<div class="panel-title" style="margin-top:18px">HISTÓRICO DE CONVERSAS</div><p class="module-note">O Jovi mantém as últimas mensagens neste navegador para continuar o contexto após atualizar a página.</p><button id="clearHistory" class="secondary" type="button" style="width:100%">LIMPAR HISTÓRICO LOCAL</button>
+<div class="module-card"><label for="voiceRate">VELOCIDADE DA VOZ <span id="rateValue">1,03×</span></label><input class="settings-range" id="voiceRate" type="range" min="0.8" max="1.2" step="0.01" value="1.03"><label for="voicePitch">TONALIDADE DA VOZ <span id="pitchValue">1,00</span></label><input class="settings-range" id="voicePitch" type="range" min="0.8" max="1.2" step="0.01" value="1"><p class="module-note">A voz disponível depende do iOS e do Safari. Estes ajustes não instalam novas vozes.</p><button id="testVoiceSettings" class="secondary" type="button">TESTAR VOZ</button><button id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button></div>
+<div class="panel-title" style="margin-top:18px">HISTÓRICO DE CONVERSAS</div><p class="module-note">O JARVIS mantém as últimas mensagens neste navegador para continuar o contexto após atualizar a página.</p><button id="clearHistory" class="secondary" type="button" style="width:100%">LIMPAR HISTÓRICO LOCAL</button>
 </section>
 </section>
-<div class="foot">VERSÃO 2.0 • CENTRAL DE COMANDO STARK • JOVI ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
+<div class="foot">VERSÃO 2.0 • CENTRAL DE COMANDO STARK • J.A.R.V.I.S. ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
 </main>
 <script>
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
@@ -265,14 +265,14 @@ function loadChatStore(){try{const data=JSON.parse(localStorage.getItem(CHAT_STO
 function saveVisibleMessage(text,who,channel){try{const data=loadChatStore();data.push({text:String(text).slice(0,4000),who,channel,at:Date.now()});localStorage.setItem(CHAT_STORE,JSON.stringify(data.slice(-120)))}catch(e){}}
 function restoreVisibleMessages(){const data=loadChatStore();for(const item of data){const target=item.channel==='voice'?voiceLog:messageLog;const el=document.createElement('div');el.className='msg '+(item.who==='user'?'user':'jarvis');el.textContent=item.text;target.appendChild(el)}voiceLog.scrollTop=voiceLog.scrollHeight;messageLog.scrollTop=messageLog.scrollHeight}
 restoreVisibleMessages();
-function normalizeWakeName(text){return text.replace(/^\s*jovem(?=[\s,;:.!?]|$)/i,'Jovi').trim();}
+function normalizeWakeName(text){return text.replace(/^\s*jovem(?=[\s,;:.!?]|$)/i,'JARVIS').trim();}
 const MEMORY_KEY='joviMemories';
 function loadMemories(){try{const value=JSON.parse(localStorage.getItem(MEMORY_KEY)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string').slice(0,30):[]}catch(e){return []}}
 function saveMemories(items){localStorage.setItem(MEMORY_KEY,JSON.stringify(items.slice(0,30)))}
 function handleMemoryCommand(text){
  let command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim();
  if(/^(?:o que você lembra|o que voce lembra|o que lembra|quais são suas memórias|quais sao suas memorias|liste as memórias|liste as memorias)$/i.test(command)){
-  const items=loadMemories();return items.length?'Estas são as informações que guardei:\n'+items.map((item,i)=>(i+1)+'. '+item).join('\n'):'Ainda não guardei nenhuma informação, chefe. Diga “Jovi, lembre que...” para salvar uma.';
+  const items=loadMemories();return items.length?'Estas são as informações que guardei:\n'+items.map((item,i)=>(i+1)+'. '+item).join('\n'):'Ainda não guardei nenhuma informação, chefe. Diga “JARVIS, lembre que...” para salvar uma.';
  }
  if(/^(?:apague|limpe|esqueça|esqueca)\s+(?:todas?\s+as?\s+)?mem[oó]rias$/i.test(command)){
   saveMemories([]);return 'Pronto, chefe. Apaguei todas as memórias salvas neste navegador.';
@@ -431,7 +431,7 @@ function speak(text,onComplete){
    speechSynthesis.resume();speechSynthesis.speak(u);
   }
   // Aquece o mecanismo de voz do Safari antes da primeira frase para reduzir o corte no começo.
-  const warmup=new SpeechSynthesisUtterance('Jovi.');warmup.lang=voice?voice.lang:'pt-BR';warmup.volume=0;
+  const warmup=new SpeechSynthesisUtterance('JARVIS.');warmup.lang=voice?voice.lang:'pt-BR';warmup.volume=0;
   if(voice)warmup.voice=voice;
   warmup.onend=()=>speakNext();
   warmup.onerror=()=>speakNext();
@@ -439,7 +439,8 @@ function speak(text,onComplete){
  }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis');if(onComplete)onComplete()}
 }
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
-document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Aqui é o Jovi. Como posso ajudar?');
+document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Aqui é o JARVIS. Como posso ajudar?');
+document.querySelector('#testVoiceSettings').onclick=()=>speak('Olá, chefe. Aqui é o JARVIS. Esta é a voz selecionada com as configurações atuais.');
 document.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
 document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 let streamSpeechDone=true;
