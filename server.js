@@ -17,27 +17,75 @@ function decodeHtml(value) {
 function stripHtml(value) {
   return decodeHtml(value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
 }
-async function searchWithoutGemini(query) {
-  const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query);
+function extractXmlTag(block, tag) {
+  const match = block.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
+  if (!match) return "";
+  return stripHtml(match[1].replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1"));
+}
+async function searchRss(url) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; JARVISAssistant/1.0)" },
-    signal: AbortSignal.timeout(10000)
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; JARVISAssistant/1.0)",
+      "Accept": "application/rss+xml, application/xml, text/xml, */*"
+    },
+    signal: AbortSignal.timeout(12000)
   });
-  if (!response.ok) throw new Error("O serviço alternativo de pesquisa não respondeu.");
-  const html = await response.text();
-  const links = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
-  const snippets = [...html.matchAll(/<(?:a|div)[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/gi)];
-  const results = links.slice(0, 5).map((match, index) => {
-    let target = decodeHtml(match[1]);
+  if (!response.ok) throw new Error("Busca RSS respondeu HTTP " + response.status);
+  const xml = await response.text();
+  const items = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)];
+  return items.slice(0, 5).map(match => {
+    const block = match[1];
+    let link = extractXmlTag(block, "link");
+    try { link = decodeHtml(link.trim()); } catch (_) {}
+    return {
+      title: extractXmlTag(block, "title"),
+      url: link,
+      snippet: extractXmlTag(block, "description")
+    };
+  }).filter(item => item.title && /^https?:\\/\\//i.test(item.url));
+}
+async function searchWithoutGemini(query) {
+  const encoded = encodeURIComponent(query);
+  const feeds = [
+    "https://news.google.com/rss/search?q=" + encoded + "&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+    "https://www.bing.com/search?format=rss&q=" + encoded + "&setlang=pt-br"
+  ];
+  let lastError;
+  for (const feed of feeds) {
     try {
-      const parsed = new URL(target, "https://duckduckgo.com");
-      target = parsed.searchParams.get("uddg") || target;
-      target = decodeURIComponent(target);
-    } catch (_) {}
-    return { title: stripHtml(match[2]), url: target, snippet: stripHtml(snippets[index]?.[1] || "") };
-  }).filter(item => item.title && /^https?:\/\//i.test(item.url));
-  if (!results.length) throw new Error("A pesquisa alternativa não encontrou resultados agora.");
-  return results;
+      const results = await searchRss(feed);
+      if (results.length) return results;
+      lastError = new Error("O feed não retornou resultados.");
+    } catch (error) {
+      lastError = error;
+      console.error("Fonte RSS indisponível:", error.message);
+    }
+  }
+  // Última tentativa: HTML do DuckDuckGo, caso os feeds RSS não respondam.
+  try {
+    const response = await fetch("https://html.duckduckgo.com/html/?q=" + encoded, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; JARVISAssistant/1.0)" },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error("DuckDuckGo respondeu HTTP " + response.status);
+    const html = await response.text();
+    const links = [...html.matchAll(/<a[^>]*class=["']result__a["'][^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
+    const snippets = [...html.matchAll(/<(?:a|div)[^>]*class=["']result__snippet["'][^>]*>([\\s\\S]*?)<\\/(?:a|div)>/gi)];
+    const results = links.slice(0, 5).map((match, index) => {
+      let target = decodeHtml(match[1]);
+      try {
+        const parsed = new URL(target, "https://duckduckgo.com");
+        target = parsed.searchParams.get("uddg") || target;
+        target = decodeURIComponent(target);
+      } catch (_) {}
+      return { title: stripHtml(match[2]), url: target, snippet: stripHtml(snippets[index]?.[1] || "") };
+    }).filter(item => item.title && /^https?:\\/\\//i.test(item.url));
+    if (results.length) return results;
+  } catch (error) {
+    lastError = error;
+    console.error("DuckDuckGo indisponível:", error.message);
+  }
+  throw lastError || new Error("Nenhuma fonte de pesquisa retornou resultados.");
 }
 function sendSearchFallback(res, results, query) {
   const summary = "Chefe, atingi o limite temporário da IA do Google, então fiz a pesquisa por um serviço alternativo. Aqui estão os resultados encontrados para: " + query + "\n\n" +
