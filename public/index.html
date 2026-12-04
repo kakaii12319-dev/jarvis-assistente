@@ -119,14 +119,14 @@ const log=document.querySelector('#log'),input=document.querySelector('#prompt')
 const history=[];
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
- const match=text.match(/^\\s*(?:jarvis[, ]*)?(?:abra|abrir|abre|acesse|acessar|entre em)\\s+(?:o\\s+)?(?:site\\s+)?(.+?)\\s*[.!?]*\\s*$/i);
+ const match=text.match(/^\s*(?:jarvis[, ]*)?(?:abra|abrir|abre|acesse|acessar|entre em)\s+(?:o\s+)?(?:site\s+)?(.+?)\s*[.!?]*\s*$/i);
  if(!match)return null;
  let target=match[1].trim().replace(/[.!?]+$/,'').trim();
  const known={'google':'https://www.google.com','youtube':'https://www.youtube.com','instagram':'https://www.instagram.com','whatsapp':'https://web.whatsapp.com','facebook':'https://www.facebook.com','tiktok':'https://www.tiktok.com','x':'https://x.com','twitter':'https://x.com','wikipedia':'https://pt.wikipedia.org','gmail':'https://mail.google.com','netflix':'https://www.netflix.com','spotify':'https://open.spotify.com'};
- const key=target.toLowerCase().replace(/^www\\./,'').replace(/\\.com\\.br$|\\.com$|\\.org$|\\.net$/,'');
+ const key=target.toLowerCase().replace(/^www\./,'').replace(/\.com\.br$|\.com$|\.org$|\.net$/,'');
  if(known[key])return {name:target,url:known[key]};
- if(!/^(?:https?:\\/\\/)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?:\\/[^\\s]*)?$/i.test(target))return null;
- try{const url=new URL(/^https?:\\/\\//i.test(target)?target:'https://'+target);if(url.protocol!=='https:'||!url.hostname.includes('.'))return null;return {name:target,url:url.href}}catch(_){return null}
+ if(!/^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s]*)?$/i.test(target))return null;
+ try{const url=new URL(/^https?:\/\//i.test(target)?target:'https://'+target);if(url.protocol!=='https:'||!url.hostname.includes('.'))return null;return {name:target,url:url.href}}catch(_){return null}
 }
 function confirmOpenSite(site){
  const card=document.createElement('div');card.className='msg jarvis';card.style.maxWidth='100%';
