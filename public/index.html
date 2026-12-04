@@ -183,6 +183,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .launcher-tile[hidden],.module-category[hidden]{display:none!important}
 
 .module-card textarea{font-family:inherit;resize:vertical}.module-category[hidden]{display:none!important}#convertFrom,#convertTo{min-width:0;width:100%;background:#061b29;color:#effaff;border:1px solid #15516a;border-radius:10px;padding:11px;font-size:14px}
+.command-guide{margin:10px 0 16px;border:1px solid #174e65;border-radius:12px;background:#061824;color:#b8e6f2;overflow:hidden}.command-guide summary{padding:12px;font-size:11px;letter-spacing:.08em;cursor:pointer;color:#8feaff}.command-guide-content{display:grid;gap:8px;padding:0 13px 13px;font-size:12px}.command-guide-content b{color:#54dfff;margin-top:5px}.command-guide-content span{color:#b9d5df;padding-left:8px}
 </style>
 </head>
 <body><main>
@@ -227,6 +228,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="module-search"><span>⌕</span><input id="moduleSearch" type="search" placeholder="Buscar agenda, tarefas, clima..." aria-label="Buscar módulos"><button id="clearModuleSearch" type="button" aria-label="Limpar busca">×</button></div>
 <div class="module-filters" role="group" aria-label="Filtrar módulos"><button type="button" class="module-filter active" data-filter="all">TODOS</button><button type="button" class="module-filter" data-filter="favorites">★ FAVORITOS</button></div>
 <p id="moduleSearchStatus" class="module-search-status" aria-live="polite">6 módulos disponíveis</p>
+<details class="command-guide"><summary>⌘ VER COMANDOS DE VOZ E TEXTO</summary><div class="command-guide-content"><b>Organização</b><span>“JARVIS, anote comprar presente.”</span><span>“JARVIS, crie nota: Ideia | texto da anotação.”</span><span>“JARVIS, crie lista: Mercado.”</span><span>“JARVIS, adicione arroz na lista Mercado.”</span><span>“JARVIS, crie lembrete: reunião | 2026-12-10 | 14:30.”</span><b>Finanças</b><span>“JARVIS, registre gasto: 35,90 | almoço.”</span><span>“JARVIS, registre entrada: 250 | trabalho.”</span><b>Rotinas</b><span>“JARVIS, crie rotina: Começar dia | JARVIS, faça meu resumo do dia.”</span><span>“JARVIS, execute rotina Começar dia.”</span></div></details>
 <section class="module-category"><div class="module-category-title"><span>◷</span><div><b>ORGANIZAÇÃO PESSOAL</b><small>Planeje seu dia e acompanhe o que importa</small></div></div><div class="launcher-grid">
 <div class="launcher-tile"><button class="launcher-card" data-goto="agendaPage"><span>◷</span><b>Agenda</b><small>Compromissos e horários</small></button><button type="button" class="module-favorite" data-favorite="agendaPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
 <div class="launcher-tile"><button class="launcher-card" data-goto="tasksPage"><span>✓</span><b>Tarefas</b><small>Lista e prioridades</small></button><button type="button" class="module-favorite" data-favorite="tasksPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
@@ -655,6 +657,7 @@ document.querySelector('#stopwatchPause').onclick=()=>{if(!stopwatchStart)return
 document.querySelector('#stopwatchReset').onclick=()=>{stopwatchStart=0;stopwatchElapsed=0;clearInterval(stopwatchInterval);updateStopwatch()};
 
 let quickNavigationTarget=null;
+let quickFollowupText=null;
 function handleQuickCommand(text){
  quickNavigationTarget=null;
  const command=normalizeWakeName(text).replace(/^(?:jovi|jovem|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'').toLocaleLowerCase('pt-BR');
@@ -686,6 +689,26 @@ function handleQuickCommand(text){
  }
  if(/^(?:quais são meus lembretes|quais sao meus lembretes|listar lembretes|meus lembretes)$/i.test(command)){const items=readLocal(REMINDER_KEY).filter(x=>!x.fired).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return items.length?'Seus próximos lembretes: '+items.map(x=>x.title+' em '+x.date+' às '+x.time).join('; '):'Você não tem lembretes pendentes, chefe.'}
  if(/^(?:quanto gastei|resumo financeiro|como estão minhas finanças|como estao minhas financas)$/i.test(command)){const items=readLocal(FINANCE_KEY),income=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),expense=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);return 'Seu resumo financeiro registrado: entradas '+money(income)+', gastos '+money(expense)+', saldo '+money(income-expense)+'.'}
+
+ if(/^(?:minhas notas|listar notas|o que anotei)$/i.test(command)){const notes=readLocal(NOTES_KEY);return notes.length?'Você tem '+notes.length+' nota(s): '+notes.slice(-8).map(x=>x.title).join('; '):'Você ainda não tem notas salvas, chefe.'}
+ let note=command.match(/^(?:anote|anotar|salve uma nota|crie uma nota)\s*[:,-]?\s*(.+)$/i);
+ if(note){const content=safeText(note[1]);if(!content)return 'Diga o que devo anotar, chefe.';const items=readLocal(NOTES_KEY);items.push({id:Date.now().toString(),title:'Nota rápida',body:content,at:Date.now()});writeLocal(NOTES_KEY,items);return 'Anotação salva, chefe.'}
+ let fullNote=command.match(/^crie nota\s*:\s*(.{1,80}?)\s*\|\s*(.+)$/i);
+ if(fullNote){const items=readLocal(NOTES_KEY);items.push({id:Date.now().toString(),title:safeText(fullNote[1]),body:String(fullNote[2]).trim().slice(0,4000),at:Date.now()});writeLocal(NOTES_KEY,items);return 'Nota '+safeText(fullNote[1])+' salva, chefe.'}
+ if(/^(?:minhas listas|listar listas)$/i.test(command)){const lists=readLocal(LISTS_KEY);return lists.length?'Suas listas: '+lists.map(x=>x.name+' ('+(x.items||[]).filter(y=>!y.done).length+' pendentes)').join('; '):'Você ainda não criou listas, chefe.'}
+ let listAdd=command.match(/^(?:adicione|adicionar|coloque)\s+(.+?)\s+(?:na|à|a)\s+lista\s+(.+)$/i);
+ if(listAdd){const itemText=safeText(listAdd[1]),name=safeText(listAdd[2]);const lists=readLocal(LISTS_KEY);let list=lists.find(x=>x.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'));if(!list){list={id:Date.now().toString(),name,items:[]};lists.push(list)}list.items.push({id:(Date.now()+Math.random()).toString(),text:itemText,done:false});writeLocal(LISTS_KEY,lists);return 'Adicionei '+itemText+' à lista '+name+', chefe.'}
+ let createList=command.match(/^(?:crie|criar|abra) lista\s*[:,-]?\s*(.+)$/i);
+ if(createList){const name=safeText(createList[1]),lists=readLocal(LISTS_KEY);if(lists.some(x=>x.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')))return 'Essa lista já existe, chefe.';lists.push({id:Date.now().toString(),name,items:[]});writeLocal(LISTS_KEY,lists);return 'Lista '+name+' criada, chefe.'}
+ let reminder=command.match(/^(?:crie|adicionar|adicione|agende) lembrete\s*:\s*(.+?)\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*(\d{2}:\d{2})$/i);
+ if(reminder){const due=new Date(reminder[2]+'T'+reminder[3]);if(!Number.isFinite(due.getTime())||due.getTime()<=Date.now())return 'Esse horário já passou. Informe uma data e hora futuras, chefe.';const items=readLocal(REMINDER_KEY);items.push({id:Date.now().toString(),title:safeText(reminder[1]),date:reminder[2],time:reminder[3],fired:false});writeLocal(REMINDER_KEY,items);renderReminders();return 'Lembrete agendado para '+reminder[2]+' às '+reminder[3]+', chefe.'}
+ let finance=command.match(/^(?:registre|adicionar|adicione) (gasto|despesa|entrada|recebimento)\s*:\s*([\d.,]+)\s*\|\s*(.+)$/i);
+ if(finance){const amount=Number(finance[2].replace(/\./g,'').replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return 'O valor informado não é válido, chefe.';const type=/entrada|recebimento/i.test(finance[1])?'income':'expense';const items=readLocal(FINANCE_KEY);items.push({id:Date.now().toString(),type,amount,description:safeText(finance[3]),at:Date.now()});writeLocal(FINANCE_KEY,items);renderFinance();return (type==='income'?'Entrada':'Gasto')+' de '+money(amount)+' registrado, chefe.'}
+ let createRoutine=command.match(/^crie rotina\s*:\s*(.{1,80}?)\s*\|\s*(.+)$/i);
+ if(createRoutine){const items=readLocal(ROUTINES_KEY);items.push({id:Date.now().toString(),name:safeText(createRoutine[1]),command:String(createRoutine[2]).trim().slice(0,240)});writeLocal(ROUTINES_KEY,items);renderRoutines();return 'Rotina '+safeText(createRoutine[1])+' criada, chefe.'}
+ let runRoutine=command.match(/^(?:execute|executar|rode|rodar) rotina\s+(.+)$/i);
+ if(runRoutine){const routine=readLocal(ROUTINES_KEY).find(x=>x.name.toLocaleLowerCase('pt-BR')===safeText(runRoutine[1]).toLocaleLowerCase('pt-BR'));if(!routine)return 'Não encontrei essa rotina, chefe.';quickFollowupText=routine.command;return 'Executando a rotina '+routine.name+', chefe.'}
+
  return null;
 }
 function handleOrganizerCommand(text){
@@ -707,7 +730,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});persistModelHistory();
- const quickReply=handleQuickCommand(text);if(quickReply){add(quickReply,'jarvis');history.push({role:'assistant',content:quickReply});persistModelHistory();speak(quickReply,()=>{if(quickNavigationTarget){const target=quickNavigationTarget;quickNavigationTarget=null;showPage(target)}});processingResponse=false;return;}
+ const quickReply=handleQuickCommand(text);if(quickReply){add(quickReply,'jarvis');history.push({role:'assistant',content:quickReply});persistModelHistory();speak(quickReply,()=>{if(quickFollowupText){const follow=quickFollowupText;quickFollowupText=null;input.value=follow;document.querySelector('#form').requestSubmit();return;}if(quickNavigationTarget){const target=quickNavigationTarget;quickNavigationTarget=null;showPage(target)}});processingResponse=false;return;}
  const organizerReply=handleOrganizerCommand(text);if(organizerReply){add(organizerReply,'jarvis');history.push({role:'assistant',content:organizerReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const rememberedFact=autoRememberPreference(text);if(rememberedFact)add('Anotei essa preferência na memória, chefe.','jarvis');
