@@ -49,10 +49,10 @@ function refreshVoices(){
  voiceNote.textContent=male?'Voz masculina em português encontrada. Você pode testar abaixo.':'Não encontrei uma voz identificada como masculina em português. Escolha outra voz ou instale uma nas configurações do iPhone.';
 }
 function selectedVoice(){return availableVoices.find(v=>v.voiceURI===voiceChoice.value)||null}
-let continuousRec=null,listening=false,speakingNow=false;
-function startContinuous(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Este Safari não oferece escuta contínua. Use o botão Falar comigo.','jarvis');listening=false;return}if(!listening)return;try{continuousRec=new SR();continuousRec.lang='pt-BR';continuousRec.continuous=true;continuousRec.interimResults=false;continuousRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){const heard=e.results[i][0].transcript.trim();if(heard){input.value=heard;document.querySelector('#form').requestSubmit();}}}};continuousRec.onerror=e=>{const reason=e.error||'erro-desconhecido';listening=false;document.querySelector('#listen').textContent='◎ Ativar escuta';add('Falha na escuta contínua: '+reason+'. Toque em Falar comigo para testar o reconhecimento.','jarvis');};continuousRec.onend=()=>{if(listening&&!speakingNow)setTimeout(()=>{if(listening)startContinuous()},700)};continuousRec.start();status.textContent='● ESCUTA ATIVA'}catch(e){status.textContent='● SISTEMA INICIALIZADO'}}
-document.querySelector('#listen').onclick=()=>{listening=!listening;document.querySelector('#listen').textContent=listening?'■ Desativar escuta':'◎ Ativar escuta';if(listening)startContinuous();else{if(continuousRec)continuousRec.stop();status.textContent='● SISTEMA INICIALIZADO'}};
-function speak(text){if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');return}if(!text||!text.trim())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=.94;const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}u.onstart=()=>{speakingNow=true;if(continuousRec){try{continuousRec.stop()}catch(e){}}};u.onend=()=>{speakingNow=false;if(listening)startContinuous()};u.onerror=e=>{speakingNow=false;add('Não consegui reproduzir a voz: '+(e.error||'erro de áudio')+'. Toque em Testar para verificar a voz do iPhone.','jarvis')};speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}}
+let continuousRec=null,listening=false,speakingNow=false,processingResponse=false,continuousTurnSubmitted=false;
+function startContinuous(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Este Safari não oferece escuta contínua. A conversa automática não pode funcionar neste navegador.','jarvis');listening=false;return}if(!listening||speakingNow||processingResponse)return;try{continuousRec=new SR();const rec=continuousRec;continuousTurnSubmitted=false;rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal&&!continuousTurnSubmitted){const heard=e.results[i][0].transcript.trim();if(heard){continuousTurnSubmitted=true;processingResponse=true;input.value=heard;try{rec.stop()}catch(err){}document.querySelector('#form').requestSubmit();break;}}}};rec.onerror=e=>{const reason=e.error||'erro-desconhecido';if(reason==='aborted')return;listening=false;processingResponse=false;document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';add('A escuta automática foi interrompida: '+reason+'. Toque uma vez em Falar comigo para retomar.','jarvis');};rec.onend=()=>{if(continuousRec===rec)continuousRec=null;if(listening&&!speakingNow&&!processingResponse)setTimeout(()=>{if(listening&&!speakingNow&&!processingResponse)startContinuous()},500)};rec.start();status.textContent='● ESCUTANDO VOCÊ'}catch(e){continuousRec=null;status.textContent='● SISTEMA INICIALIZADO';add('Não consegui reabrir o microfone: '+(e.message||'erro do Safari'),'jarvis')}}
+document.querySelector('#listen').onclick=()=>{listening=!listening;document.querySelector('#listen').textContent=listening?'■ Desativar escuta':'◎ Ativar escuta';document.querySelector('#voice').textContent=listening?'■ Conversa automática ativa':'◉ Iniciar conversa';if(listening){processingResponse=false;startContinuous()}else{if(continuousRec){try{continuousRec.stop()}catch(e){}}status.textContent='● SISTEMA INICIALIZADO'}};
+function speak(text){if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');return}if(!text||!text.trim())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=.94;const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}u.onstart=()=>{speakingNow=true;if(continuousRec){try{continuousRec.stop()}catch(e){}}};u.onend=()=>{speakingNow=false;processingResponse=false;if(listening)setTimeout(()=>startContinuous(),450)};u.onerror=e=>{speakingNow=false;processingResponse=false;add('Não consegui reproduzir a voz: '+(e.error||'erro de áudio')+'.','jarvis');if(listening)setTimeout(()=>startContinuous(),700)};speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}}
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
 document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');
 document.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
@@ -68,7 +68,7 @@ function queueStreamSpeech(text){
 }
 document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
- voiceRequestPending=false;recognitionStarting=false;singleRec=null;
+ processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
  status.textContent='● CONECTANDO À IA';speechSynthesis.cancel();streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
@@ -93,7 +93,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
   if(!gotText)throw new Error('A IA não retornou uma resposta. Tente novamente.');
   history.push({role:'assistant',content:answer});streamSpeechDone=true;speak(answer);
   if(!speechSynthesis.speaking&&!speechSynthesis.pending&&listening)startContinuous();
- }catch(err){reply.textContent=err.message;streamSpeechDone=true}
+ }catch(err){reply.textContent=err.message;streamSpeechDone=true;processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700)}
  finally{status.textContent='● SISTEMA INICIALIZADO'}
 });
 let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
@@ -138,13 +138,9 @@ let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
   }
  }
  document.querySelector('#voice').onclick=()=>{
-  if(voiceRequestPending&&singleRec){add('Ainda estou ouvindo sua fala. Termine a frase e aguarde um instante.','jarvis');return}
-  if(voiceRequestPending&&!singleRec){voiceRequestPending=false;recognitionStarting=false}
-  const wasListening=listening;listening=false;
-  if(wasListening){document.querySelector('#listen').textContent='◎ Ativar escuta';if(continuousRec){try{continuousRec.stop()}catch(e){}}}
-  if(singleRec){try{singleRec.abort()}catch(e){};singleRec=null;recognitionStarting=false}
-  status.textContent='● PREPARANDO MICROFONE';
-  setTimeout(startSingleRecognition,wasListening?900:450);
+  if(listening){listening=false;processingResponse=false;if(continuousRec){try{continuousRec.stop()}catch(e){}}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Iniciar conversa';status.textContent='● SISTEMA INICIALIZADO';return}
+  listening=true;processingResponse=false;document.querySelector('#listen').textContent='■ Desativar escuta';document.querySelector('#voice').textContent='■ Conversa automática ativa';status.textContent='● PREPARANDO MICROFONE';
+  setTimeout(()=>{if(listening)startContinuous()},500);
  };
  if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;}
 </script></body></html>
