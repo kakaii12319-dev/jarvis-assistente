@@ -80,9 +80,9 @@ document.querySelector('#form').addEventListener('submit',async e=>{
   while(true){
    const part=await reader.read();if(part.done)break;
    buffer+=decoder.decode(part.value,{stream:true});
-   const events=buffer.split('\n\n');buffer=events.pop()||'';
+   const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';
    for(const event of events){
-    const line=event.split('\n').find(x=>x.startsWith('data:'));if(!line)continue;
+    const line=event.split(/\r?\n/).find(x=>x.startsWith('data:'));if(!line)continue;
     const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;
     const piece=JSON.parse(payload).text||'';if(!piece)continue;
     gotText=true;answer+=piece;pendingSpeech+=piece;reply.textContent=answer;log.scrollTop=log.scrollHeight;
@@ -96,17 +96,17 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  }catch(err){reply.textContent=err.message;streamSpeechDone=true}
  finally{status.textContent='● SISTEMA INICIALIZADO'}
 });
-let singleRec=null;
+let singleRec=null,recognizedText='';
 function startSingleRecognition(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){add('O reconhecimento de voz não está disponível neste Safari. Digite sua mensagem por enquanto.','jarvis');return}
  try{
   if(singleRec){try{singleRec.abort()}catch(e){}}
-  singleRec=new SR();singleRec.lang='pt-BR';singleRec.continuous=false;singleRec.interimResults=true;
+  singleRec=new SR();recognizedText='';singleRec.lang='pt-BR';singleRec.continuous=false;singleRec.interimResults=true;
   singleRec.onstart=()=>status.textContent='● ESCUTANDO';
   singleRec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';
   singleRec.onerror=e=>{const reason=e.error||'erro-desconhecido';const hints={'not-allowed':'O Safari ou o iPhone bloqueou o reconhecimento.','service-not-allowed':'O serviço de reconhecimento não foi autorizado.','audio-capture':'O iPhone não conseguiu iniciar o áudio.','network':'Falha de conexão com o serviço de reconhecimento.','no-speech':'Não detectei fala. Toque e fale logo em seguida.','aborted':'O Safari interrompeu a escuta. Tente tocar uma vez e aguardar o sinal de escuta.'};if(reason!=='aborted')add('Falha no reconhecimento: '+reason+'. '+(hints[reason]||''),'jarvis');};
-  singleRec.onresult=e=>{const heard=e.results[0][0].transcript.trim();if(heard){input.value=heard;document.querySelector('#form').requestSubmit()}};
+  singleRec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)recognizedText+=part+' ';else interim+=part;}input.value=(recognizedText+interim).trim();if(recognizedText.trim()){input.value=recognizedText.trim();recognizedText='';document.querySelector('#form').requestSubmit()}};
   singleRec.start();
  }catch(e){add('Não foi possível iniciar a escuta: '+(e.message||'erro do Safari'),'jarvis');status.textContent='● SISTEMA INICIALIZADO'}
 }
