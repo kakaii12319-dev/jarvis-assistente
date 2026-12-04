@@ -121,7 +121,7 @@ function speak(text){
     add('O iPhone interrompeu a reprodução da voz ('+(e.error||'erro de voz')+').','jarvis');
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
    };
-   speechSynthesis.speak(u);speechSynthesis.resume();
+   speechSynthesis.resume();speechSynthesis.speak(u);
   }
   speakNext();
  }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}
