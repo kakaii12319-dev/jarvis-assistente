@@ -139,6 +139,26 @@ app.post("/api/auth/login", async (req, res) => {
     res.json({ user: data.user, session: { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at } });
   } catch (error) { res.status(503).json({ error: error.message || "Serviço de login indisponível." }); }
 });
+app.patch("/api/auth/profile", async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
+    const authHeader = String(req.headers.authorization || "");
+    const token = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
+    await verifySupabaseUser(token);
+    const displayName = String(req.body.display_name || "").trim();
+    if (!displayName || displayName.length > 40) return res.status(400).json({ error: "Informe um nome de até 40 caracteres." });
+    const baseUrl = process.env.SUPABASE_URL.endsWith("/") ? process.env.SUPABASE_URL.slice(0, -1) : process.env.SUPABASE_URL;
+    const response = await fetch(baseUrl + "/auth/v1/user", {
+      method: "PUT",
+      headers: { ...supabaseHeaders(token), "Content-Type": "application/json" },
+      body: JSON.stringify({ data: { display_name: displayName } }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.msg || data.message || data.error_description || "Não foi possível atualizar o perfil." });
+    return res.json({ success: true, user: { id: data.id, email: data.email, user_metadata: data.user_metadata } });
+  } catch (error) { return res.status(401).json({ error: error.message || "Não foi possível atualizar o perfil." }); }
+});
 app.post("/api/cloud/data", async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
