@@ -69,10 +69,10 @@ app.post("/api/chat", async (req, res) => {
     let buffer = "";
     for await (const chunk of upstream.body) {
       buffer += new TextDecoder().decode(chunk, { stream: true });
-      const events = buffer.split("\n\n");
+      const events = buffer.split(/\r?\n\r?\n/);
       buffer = events.pop() || "";
       for (const event of events) {
-        for (const line of event.split("\n")) {
+        for (const line of event.split(/\r?\n/)) {
           if (!line.startsWith("data:")) continue;
           const payload = line.slice(5).trim();
           if (!payload || payload === "[DONE]") continue;
