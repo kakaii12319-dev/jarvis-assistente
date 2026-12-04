@@ -322,6 +322,7 @@ body:not(.logged-out) .auth-screen{display:none}
 <button type="button" data-menu-page="voicePage">◉ <span>Conversa por voz</span></button>
 <button type="button" data-menu-page="messagePage">▤ <span>Chat inteligente</span></button>
 <button type="button" data-menu-page="modulesPage">▦ <span>Todos os módulos</span></button>
+<button type="button" data-menu-page="plansPage">◇ <span>Planos e assinaturas</span></button>
 <div class="menu-heading">PRODUTIVIDADE</div>
 <button type="button" data-menu-page="missionControlPage">◎ <span>Central de missões</span></button>
 <button type="button" data-menu-page="agendaPage">▣ <span>Agenda</span></button>
@@ -529,6 +530,36 @@ body:not(.logged-out) .auth-screen{display:none}
 <section id="customCommandsPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">COMANDOS PERSONALIZADOS</div><p class="module-note">Crie um apelido para qualquer comando que o JARVIS já entenda. Ex.: “modo manhã” → “JARVIS, faça meu resumo do dia”.</p><div class="module-card"><label for="customTrigger">FRASE QUE VOCÊ VAI DIZER</label><input id="customTrigger" placeholder="Ex.: modo manhã"><label for="customAction">COMANDO QUE SERÁ EXECUTADO</label><input id="customAction" placeholder="Ex.: JARVIS, faça meu resumo do dia"><button id="saveCustomCommand" type="button">SALVAR COMANDO</button></div><div id="customCommandsList" class="module-list" style="margin-top:12px"></div></section></section>
 <section id="globalSearchPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">BUSCA GLOBAL</div><input id="globalSearchInput" type="search" placeholder="Buscar em notas, tarefas, agenda, memória..."><div id="globalSearchResults" class="module-list" style="margin-top:12px"></div></section></section>
 <section id="historyPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">HISTÓRICO INTELIGENTE</div><input id="historySearchInput" type="search" placeholder="Pesquisar conversas..."><div id="historySearchResults" class="module-list" style="margin-top:12px"></div></section></section>
+<section id="plansPage" class="page">
+<button type="button" class="module-back" data-goto="dashboardPage">← VOLTAR AO PAINEL</button>
+<section class="panel">
+<div class="panel-title">PLANOS J.A.R.V.I.S. • ESCOLHA SUA EXPERIÊNCIA</div>
+<p class="module-note">Escolha o nível de recursos que combina com você. Os preços abaixo são propostas iniciais e ainda não geram cobrança.</p>
+<div class="module-grid" style="margin-top:14px">
+<div class="module-card">
+<div class="panel-title">JARVIS FREE</div><div style="font-size:30px;font-weight:800;margin:8px 0">R$ 0 <small style="font-size:13px">/ mês</small></div>
+<p class="module-note">Para conhecer e organizar o dia a dia.</p>
+<ul><li>Chat e comandos básicos</li><li>Agenda e tarefas</li><li>Memória básica</li><li>Acesso aos recursos gratuitos</li></ul>
+<div class="module-note">Gratuito</div>
+</div>
+<div class="module-card" style="border-color:#1685a8">
+<div class="panel-title">JARVIS PRO</div><div style="font-size:30px;font-weight:800;margin:8px 0">R$ 19,90 <small style="font-size:13px">/ mês</small></div>
+<p class="module-note">Para quem quer mais organização e produtividade.</p>
+<ul><li>Todos os recursos Free</li><li>Memória ampliada</li><li>Mais automações e rotinas</li><li>Pesquisa inteligente</li><li>Personalização avançada</li></ul>
+<div class="module-note">Preço proposto • assinatura ainda não disponível</div>
+</div>
+<div class="module-card">
+<div class="panel-title">JARVIS ULTRA</div><div style="font-size:30px;font-weight:800;margin:8px 0">R$ 39,90 <small style="font-size:13px">/ mês</small></div>
+<p class="module-note">Para quem deseja a experiência mais completa.</p>
+<ul><li>Todos os recursos Pro</li><li>Maior capacidade de uso de IA</li><li>Recursos avançados exclusivos</li><li>Personalização e produtividade ampliadas</li></ul>
+<div class="module-note">Preço proposto • assinatura ainda não disponível</div>
+</div>
+</div>
+<div class="module-card" style="margin-top:14px">
+<b>Pagamentos e assinaturas</b>
+<p class="module-note">Estamos preparando a ativação dos planos. Nenhuma cobrança é realizada nesta página. Os recursos e limites de cada plano serão definidos antes da abertura das assinaturas.</p>
+</div>
+</section></section>
 <script>
 /* JARVIS 30.1 — armazenamento isolado por conta */
 (()=>{
