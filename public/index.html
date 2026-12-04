@@ -103,15 +103,67 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 #voiceLog a,#log a{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #messagePage form{margin-top:auto}
 
+
+.mode-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-welcome{position:relative;overflow:hidden;text-align:center;padding:17px 14px 18px;border:1px solid #12607a88;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,#0b3850,#041522 72%);box-shadow:inset 0 0 34px #0a9bc414,0 0 24px #008db51a;margin:8px 0 16px}
+.dash-clock{font:700 clamp(42px,12vw,66px)/1.15 ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em;color:#b9f5ff;text-shadow:0 0 20px #28cfff88;margin-top:18px}
+.dash-date{font-size:13px;color:#82cce0;text-transform:capitalize;margin:5px 0 12px}
+.dash-orb{width:88px;height:88px;margin:10px auto 12px;position:relative;border:1px solid #5be7ff;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#0c4862,#03121e 72%);box-shadow:0 0 22px #1ccfff66,inset 0 0 25px #23b9e955}
+.dash-orb .core{font-size:32px}
+.dash-welcome h1{font-size:23px;letter-spacing:.2em;margin:6px 0;text-shadow:0 0 14px #24bfe966}
+.dash-welcome p{font-size:13px;color:#a9d5e5;margin:0}
+.dash-status{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:17px;color:#72dff5;font:9px ui-monospace,monospace;letter-spacing:.08em}
+.dash-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4fffb2;box-shadow:0 0 8px #4fffb2;margin-right:5px}
+.dash-section-title{font:11px ui-monospace,monospace;letter-spacing:.17em;color:#73dff6;margin:2px 2px 9px}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dash-action{min-height:112px;padding:14px 12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid #15516a;border-radius:15px;background:linear-gradient(145deg,#092638,#04121e);color:#dff9ff;box-shadow:inset 0 0 18px #0a9bc40b}
+.dash-action>span{font-size:22px;color:#50dcff;text-shadow:0 0 10px #50dcff66}
+.dash-action b{font-size:13px}
+.dash-action small{font-size:11px;color:#83adbf;font-weight:500}
+.dash-system{margin-top:0}
+.system-row{display:flex;justify-content:space-between;gap:12px;margin:12px 1px 6px;font:10px ui-monospace,monospace;letter-spacing:.08em;color:#8db9ca}
+.system-row b{color:#75edff}
+.system-meter{height:4px;background:#0b2a3a;border-radius:8px;overflow:hidden}
+.system-meter i{display:block;height:100%;background:linear-gradient(90deg,#087b9d,#50dcff);box-shadow:0 0 8px #50dcff}
+.dash-disclaimer{font-size:10px;line-height:1.4;color:#688b9d;margin:13px 0 0}
+
 </style>
 </head>
 <body><main>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA INICIALIZADO</div></header>
 <nav class="mode-tabs" aria-label="Áreas da J.A.R.V.I.S.">
-<button type="button" class="mode-tab active" data-page="voicePage">◉ CONVERSA POR VOZ</button>
+<button type="button" class="mode-tab active" data-page="dashboardPage">⌂ PAINEL</button>
+<button type="button" class="mode-tab" data-page="voicePage">◉ VOZ</button>
 <button type="button" class="mode-tab" data-page="messagePage">▤ MENSAGENS</button>
 </nav>
-<section id="voicePage" class="page active">
+<section id="dashboardPage" class="page active">
+<section class="dash-welcome">
+<div class="hud-top"><span>STARK INDUSTRIES // COMMAND CENTER</span><span>SYS.ONLINE</span></div>
+<div class="dash-clock" id="dashTime">--:--:--</div>
+<div class="dash-date" id="dashDate">Carregando data...</div>
+<div class="dash-orb"><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div><div class="core">✳</div></div>
+<h1>J.A.R.V.I.S.</h1><p>Central de comando. À sua disposição, chefe.</p>
+<div class="dash-status"><span><i></i> INTELIGÊNCIA ONLINE</span><span><i></i> SISTEMA OPERACIONAL</span></div>
+</section>
+<div class="dash-section-title">ACESSO RÁPIDO</div>
+<div class="dash-grid">
+<button class="dash-action" type="button" data-goto="voicePage"><span>◉</span><b>Conversa por voz</b><small>Fale com a J.A.R.V.I.S.</small></button>
+<button class="dash-action" type="button" data-goto="messagePage"><span>▤</span><b>Mensagens</b><small>Digite uma solicitação</small></button>
+<button class="dash-action" type="button" data-site="https://www.google.com"><span>⌕</span><b>Pesquisar</b><small>Abrir Google</small></button>
+<button class="dash-action" type="button" data-site="https://www.youtube.com"><span>▷</span><b>YouTube</b><small>Abrir vídeos</small></button>
+</div>
+<section class="panel dash-system">
+<div class="panel-title">STATUS DOS SISTEMAS</div>
+<div class="system-row"><span>NEURAL CORE</span><b>ONLINE</b></div>
+<div class="system-meter"><i style="width:98%"></i></div>
+<div class="system-row"><span>VOICE INTERFACE</span><b>READY</b></div>
+<div class="system-meter"><i style="width:86%"></i></div>
+<div class="system-row"><span>WEB CONNECTION</span><b>CONNECTED</b></div>
+<div class="system-meter"><i style="width:92%"></i></div>
+<p class="dash-disclaimer">Indicadores visuais da interface; não representam medições reais do aparelho.</p>
+</section>
+</section>
+<section id="voicePage" class="page">
 <section class="hero">
 <div class="hud-top"><span>STARK INDUSTRIES // INTERFACE</span><span>SYS.ONLINE</span></div>
 <div class="hud-display">
@@ -137,12 +189,21 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
 const history=[];
 
-document.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>{
- const target=tab.dataset.page;
- document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item===tab));
+function showPage(target){
+ document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===target));
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
- if(target==='voicePage'){log=voiceLog;}else{log=messageLog;if(listening){listening=false;if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null;}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';}}
-}));
+ if(target==='voicePage')log=voiceLog;else if(target==='messagePage')log=messageLog;
+ if(target!=='voicePage'&&listening){listening=false;if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null;}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';}
+}
+document.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>showPage(tab.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.goto)));
+document.querySelectorAll('[data-site]').forEach(button=>button.addEventListener('click',()=>{status.textContent='● ABRINDO SITE';window.location.assign(button.dataset.site)}));
+function updateDashboardClock(){
+ const now=new Date();
+ document.querySelector('#dashTime').textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ document.querySelector('#dashDate').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+updateDashboardClock();setInterval(updateDashboardClock,1000);
 
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
