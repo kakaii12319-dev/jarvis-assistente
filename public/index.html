@@ -119,15 +119,24 @@ const log=document.querySelector('#log'),input=document.querySelector('#prompt')
 const history=[];
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
- const normalized=text.trim().replace(/^(?:j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
- const match=normalized.match(/^(?:por favor,?\s*)?(?:abra|abrir|abre|acesse|acessar|entre em|vai para|vá para|navegue para)\s+(?:o\s+)?(?:site\s+)?(.+?)\s*[.!?]*\s*$/i);
+ let normalized=text.trim().replace(/^(?:j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
+ normalized=normalized.replace(/[.!?]+$/,'').trim();
+ const match=normalized.match(/^(?:por favor,?\s*)?(?:abra|abrir|abre|acesse|acessar|entre em|vai para|vá para|navegue para|pode abrir)\s+(?:(?:o|a)\s+)?(?:(?:site|página)\s+(?:do|da|de|d[oa]s?)?\s*)?(.+?)\s*$/i);
  if(!match)return null;
- let target=match[1].trim().replace(/[.!?]+$/,'').trim();
- const known={'google':'https://www.google.com','youtube':'https://www.youtube.com','instagram':'https://www.instagram.com','whatsapp':'https://web.whatsapp.com','facebook':'https://www.facebook.com','tiktok':'https://www.tiktok.com','x':'https://x.com','twitter':'https://x.com','wikipedia':'https://pt.wikipedia.org','gmail':'https://mail.google.com','netflix':'https://www.netflix.com','spotify':'https://open.spotify.com'};
+ let target=match[1].trim().replace(/^(?:do|da|de|dos|das)\s+/i,'').replace(/[.!?]+$/,'').trim();
+ const known={
+ 'google':'https://www.google.com','youtube':'https://www.youtube.com','instagram':'https://www.instagram.com','whatsapp':'https://web.whatsapp.com','facebook':'https://www.facebook.com','tiktok':'https://www.tiktok.com','x':'https://x.com','twitter':'https://x.com','wikipedia':'https://pt.wikipedia.org','gmail':'https://mail.google.com','netflix':'https://www.netflix.com','spotify':'https://open.spotify.com',
+ 'chatgpt':'https://chatgpt.com','openai':'https://openai.com','google maps':'https://maps.google.com','maps':'https://maps.google.com','google drive':'https://drive.google.com','drive':'https://drive.google.com','google fotos':'https://photos.google.com','google tradutor':'https://translate.google.com','tradutor':'https://translate.google.com','amazon':'https://www.amazon.com.br','mercado livre':'https://www.mercadolivre.com.br','shopee':'https://shopee.com.br','pinterest':'https://www.pinterest.com','reddit':'https://www.reddit.com','discord':'https://discord.com/app','twitch':'https://www.twitch.tv','prime video':'https://www.primevideo.com','disney plus':'https://www.disneyplus.com','globoplay':'https://globoplay.globo.com','canva':'https://www.canva.com','github':'https://github.com','bing':'https://www.bing.com','yahoo':'https://www.yahoo.com','outlook':'https://outlook.live.com','hotmail':'https://outlook.live.com'
+ };
  const key=target.toLowerCase().replace(/^www\./,'').replace(/\.com\.br$|\.com$|\.org$|\.net$/,'');
  if(known[key])return {name:target,url:known[key]};
- if(!/^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s]*)?$/i.test(target))return null;
- try{const url=new URL(/^https?:\/\//i.test(target)?target:'https://'+target);if(url.protocol!=='https:'||!url.hostname.includes('.'))return null;return {name:target,url:url.href}}catch(_){return null}
+ if(/^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s]*)?$/i.test(target)){
+  try{const url=new URL(/^https?:\/\//i.test(target)?target:'https://'+target);if(url.protocol==='https:'&&url.hostname.includes('.'))return {name:target,url:url.href}}catch(_){}
+ }
+ // Para nomes de domínio ditados sem "ponto com", aceita um domínio .com como padrão.
+ const slug=target.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+ if(slug&&slug.length>=2&&slug.length<=40)return {name:target,url:'https://www.'+slug+'.com'};
+ return null;
 }
 function confirmOpenSite(site){
  const card=document.createElement('div');card.className='msg jarvis';card.style.maxWidth='100%';
