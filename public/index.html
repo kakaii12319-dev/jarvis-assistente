@@ -238,7 +238,7 @@ function autoRememberPreference(text){
   [/^meu prato favorito é (.+)$/i, m=>'O prato favorito do usuário é '+m[1]+'.'],
   [/^minha bebida favorita é (.+)$/i, m=>'A bebida favorita do usuário é '+m[1]+'.'],
   [/^meu filme favorito é (.+)$/i, m=>'O filme favorito do usuário é '+m[1]+'.'],
-  [/^minha série favorita é (.+)$/i, m=>'A série favorita do usuário é '+m[1]+'.'],
+  [/^minha série (?:favorita|preferida) é (.+?)(?:[.!?]\\s*(.+?) também)?$/i, m=>'As séries favoritas do usuário são '+m[1]+(m[2]?' e '+m[2]:'')+'.'],
   [/^minha música favorita é (.+)$/i, m=>'A música favorita do usuário é '+m[1]+'.'],
   [/^(?:eu )?gosto de (.+)$/i, m=>'O usuário gosta de '+m[1]+'.'],
   [/^(?:eu )?não gosto de (.+)$/i, m=>'O usuário não gosta de '+m[1]+'.'],
