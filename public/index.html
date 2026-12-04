@@ -207,7 +207,7 @@ updateDashboardClock();setInterval(updateDashboardClock,1000);
 
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
- let normalized=text.trim().replace(/^(?:j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
+ let normalized=text.trim().replace(/^(?:j\.?o\.?v\.?i\.?|jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
  normalized=normalized.replace(/[.!?]+$/,'').trim();
  const match=normalized.match(/^(?:por favor,?\s*)?(?:abra|abrir|abre|acesse|acessar|entre em|vai para|vá para|navegue para|pode abrir)\s+(?:(?:o|a)\s+)?(?:(?:site|página)\s+(?:do|da|de|d[oa]s?)?\s*)?(.+?)\s*$/i);
  if(!match)return null;
@@ -324,7 +324,7 @@ function speak(text,onComplete){
    speechSynthesis.resume();speechSynthesis.speak(u);
   }
   // Aquece o mecanismo de voz do Safari antes da primeira frase para reduzir o corte no começo.
-  const warmup=new SpeechSynthesisUtterance('J.A.R.V.I.S.');warmup.lang=voice?voice.lang:'pt-BR';warmup.volume=0;
+  const warmup=new SpeechSynthesisUtterance('Jovi.');warmup.lang=voice?voice.lang:'pt-BR';warmup.volume=0;
   if(voice)warmup.voice=voice;
   warmup.onend=()=>speakNext();
   warmup.onerror=()=>speakNext();
@@ -332,7 +332,7 @@ function speak(text,onComplete){
  }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis');if(onComplete)onComplete()}
 }
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
-document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');
+document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Aqui é o Jovi. Como posso ajudar?');
 document.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
 document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 let streamSpeechDone=true;
