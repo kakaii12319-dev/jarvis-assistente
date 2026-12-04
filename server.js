@@ -69,24 +69,24 @@ app.post("/api/chat", async (req, res) => {
     let buffer = "";
     for await (const chunk of upstream.body) {
       buffer += new TextDecoder().decode(chunk, { stream: true });
-      const events = buffer.split("\\n\\n");
+      const events = buffer.split("\n\n");
       buffer = events.pop() || "";
       for (const event of events) {
-        for (const line of event.split("\\n")) {
+        for (const line of event.split("\n")) {
           if (!line.startsWith("data:")) continue;
           const payload = line.slice(5).trim();
           if (!payload || payload === "[DONE]") continue;
           try {
             const part = JSON.parse(payload);
             const text = (part.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-            if (text) res.write(`data: ${JSON.stringify({ text })}\\n\\n`);
+            if (text) res.write(`data: ${JSON.stringify({ text })}\n\n`);
           } catch (parseError) {
             console.error("Erro ao interpretar trecho do Gemini:", parseError);
           }
         }
       }
     }
-    res.write("data: [DONE]\\n\\n");
+    res.write("data: [DONE]\n\n");
     res.end();
   } catch (error) {
     console.error(error);
