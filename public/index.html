@@ -255,7 +255,7 @@ body:not(.logged-out) .auth-screen{display:none}
 .app-menu button:focus-visible,.menu-user:focus-visible{outline:2px solid #50dcff;outline-offset:2px}
 .foot{padding:20px 8px 12px;letter-spacing:.12em;font-size:9px}
 
-/* JARVIS CLOUD 10.5 — conversas claras e retorno rápido ao painel */
+/* JARVIS CLOUD 20.0 — inteligência contextual e segurança reforçada */
 .conversation-topbar{display:flex;align-items:center;gap:12px;padding:9px 2px 14px;border-bottom:1px solid #16465d;margin:2px 0 12px}
 .back-home{width:43px;height:43px;min-height:43px;flex:0 0 43px;padding:0;border-radius:13px;background:#0d2a3d;border:1px solid #23617b;color:#9beaff;font-size:30px;line-height:1}
 .conversation-topbar>div{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -297,6 +297,8 @@ body:not(.logged-out) .auth-screen{display:none}
 #voicePage .conversation-log{height:clamp(240px,39svh,470px)}
 #voicePage .voice-settings label{font-size:10px}
 @media(max-width:390px){.conversation-topbar{gap:9px}.conversation-topbar strong{font-size:14px}.conversation-status{font-size:8px}.conversation-log .msg{max-width:93%;font-size:14px}.voice-control-panel .actions button{font-size:10px}}
+/* JARVIS 20.0 — acabamento responsivo e acessibilidade */
+:root{--focus-ring:#7beaff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}button:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.65)}.panel,.module-category,.auth-card,.conversation-panel{backdrop-filter:blur(12px)}.page{min-width:0}.conversation-log{scrollbar-width:thin;scrollbar-color:#23617b transparent}.app-menu{max-height:min(78svh,720px);overflow-y:auto;overscroll-behavior:contain}.auth-screen{min-height:100svh}.auth-card input{width:100%;margin:5px 0 12px}.dash-action:active,.launcher-card:active,button:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body class="logged-out"><main>
@@ -955,7 +957,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8),memory:loadMemories()})});
+  const activeSession=cloudSession();if(!activeSession?.access_token)throw new Error('Sua sessão não está ativa. Entre novamente para continuar.');const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+activeSession.access_token},body:JSON.stringify({messages:history.slice(-8),memory:loadMemories()})});
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Falha na conexão.')}
   if(!response.body||!response.body.getReader)throw new Error('Este navegador não conseguiu receber a resposta em tempo real. Atualize a página.');
   status.textContent='● J.A.R.V.I.S. RESPONDENDO';
