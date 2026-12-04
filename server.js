@@ -12,10 +12,10 @@ app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.h
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "jarvis-assistente", aiKeyConfigured: Boolean(process.env.GEMINI_API_KEY) }));
 
 function decodeHtml(value) {
-  return value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
+  return value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
 }
 function stripHtml(value) {
-  return decodeHtml(value.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim());
+  return decodeHtml(value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
 }
 async function searchWithoutGemini(query) {
   const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query);
@@ -25,8 +25,8 @@ async function searchWithoutGemini(query) {
   });
   if (!response.ok) throw new Error("O serviço alternativo de pesquisa não respondeu.");
   const html = await response.text();
-  const links = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
-  const snippets = [...html.matchAll(/<(?:a|div)[^>]*class="result__snippet"[^>]*>([\\s\\S]*?)<\\/(?:a|div)>/gi)];
+  const links = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
+  const snippets = [...html.matchAll(/<(?:a|div)[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/gi)];
   const results = links.slice(0, 5).map((match, index) => {
     let target = decodeHtml(match[1]);
     try {
@@ -35,14 +35,14 @@ async function searchWithoutGemini(query) {
       target = decodeURIComponent(target);
     } catch (_) {}
     return { title: stripHtml(match[2]), url: target, snippet: stripHtml(snippets[index]?.[1] || "") };
-  }).filter(item => item.title && /^https?:\\/\\//i.test(item.url));
+  }).filter(item => item.title && /^https?:\/\//i.test(item.url));
   if (!results.length) throw new Error("A pesquisa alternativa não encontrou resultados agora.");
   return results;
 }
 function sendSearchFallback(res, results, query) {
-  const summary = "Chefe, atingi o limite temporário da IA do Google, então fiz a pesquisa por um serviço alternativo. Aqui estão os resultados encontrados para: " + query + "\\n\\n" +
-    results.map((item, index) => (index + 1) + ". " + item.title + (item.snippet ? "\\n" + item.snippet : "")).join("\\n\\n") +
-    "\\n\\nAbra os links das fontes abaixo para ler os detalhes. Posso resumir os resultados quando a IA voltar a ficar disponível.";
+  const summary = "Chefe, atingi o limite temporário da IA do Google, então fiz a pesquisa por um serviço alternativo. Aqui estão os resultados encontrados para: " + query + "\n\n" +
+    results.map((item, index) => (index + 1) + ". " + item.title + (item.snippet ? "\n" + item.snippet : "")).join("\n\n") +
+    "\n\nAbra os links das fontes abaixo para ler os detalhes. Posso resumir os resultados quando a IA voltar a ficar disponível.";
   res.status(200).set({
     "Content-Type": "text/event-stream; charset=utf-8",
     "Cache-Control": "no-cache, no-transform",
@@ -50,9 +50,9 @@ function sendSearchFallback(res, results, query) {
     "X-Accel-Buffering": "no"
   });
   res.flushHeaders?.();
-  res.write("data: " + JSON.stringify({ text: summary }) + "\\n\\n");
-  res.write("data: " + JSON.stringify({ sources: results.map(({ title, url }) => ({ title, url })), suggestions: [] }) + "\\n\\n");
-  res.write("data: [DONE]\\n\\n");
+  res.write("data: " + JSON.stringify({ text: summary }) + "\n\n");
+  res.write("data: " + JSON.stringify({ sources: results.map(({ title, url }) => ({ title, url })), suggestions: [] }) + "\n\n");
+  res.write("data: [DONE]\n\n");
   res.end();
 }
 
