@@ -58,6 +58,25 @@ document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a v
 document.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
 document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add(text,'user');input.value='';history.push({role:'user',content:text});status.textContent='● PROCESSANDO';try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Falha na conexão.');history.push({role:'assistant',content:data.answer});add(data.answer,'jarvis');speak(data.answer)}catch(err){add(err.message,'jarvis')}finally{status.textContent='● SISTEMA INICIALIZADO'}});
-document.querySelector('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('O reconhecimento de voz não está disponível neste navegador. Digite sua mensagem por enquanto.','jarvis');return}const rec=new SR();rec.lang='pt-BR';rec.onstart=()=>status.textContent='● ESCUTANDO';rec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';rec.onerror=e=>{const reason=e.error||'erro-desconhecido';const hints={'not-allowed':'O Safari ou o iPhone bloqueou o reconhecimento do microfone.','service-not-allowed':'O serviço de reconhecimento de voz não foi autorizado pelo Safari.','audio-capture':'O iPhone não conseguiu iniciar a captura de áudio.','network':'O reconhecimento de voz falhou na conexão com o serviço da Apple.','no-speech':'Nenhuma fala foi detectada. Tente falar logo após tocar no botão.','aborted':'O reconhecimento foi interrompido.'};add('Falha no reconhecimento: '+reason+'. '+(hints[reason]||'Tente novamente; esse código ajuda a identificar a causa.'),'jarvis')};rec.onresult=e=>{input.value=e.results[0][0].transcript;document.querySelector('#form').requestSubmit()};rec.start()};
+let singleRec=null;
+function startSingleRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){add('O reconhecimento de voz não está disponível neste Safari. Digite sua mensagem por enquanto.','jarvis');return}
+ try{
+  if(singleRec){try{singleRec.abort()}catch(e){}}
+  singleRec=new SR();singleRec.lang='pt-BR';singleRec.continuous=false;singleRec.interimResults=false;
+  singleRec.onstart=()=>status.textContent='● ESCUTANDO';
+  singleRec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';
+  singleRec.onerror=e=>{const reason=e.error||'erro-desconhecido';const hints={'not-allowed':'O Safari ou o iPhone bloqueou o reconhecimento.','service-not-allowed':'O serviço de reconhecimento não foi autorizado.','audio-capture':'O iPhone não conseguiu iniciar o áudio.','network':'Falha de conexão com o serviço de reconhecimento.','no-speech':'Não detectei fala. Toque e fale logo em seguida.','aborted':'O Safari interrompeu a escuta. Tente tocar uma vez e aguardar o sinal de escuta.'};if(reason!=='aborted')add('Falha no reconhecimento: '+reason+'. '+(hints[reason]||''),'jarvis');};
+  singleRec.onresult=e=>{const heard=e.results[0][0].transcript.trim();if(heard){input.value=heard;document.querySelector('#form').requestSubmit()}};
+  singleRec.start();
+ }catch(e){add('Não foi possível iniciar a escuta: '+(e.message||'erro do Safari'),'jarvis');status.textContent='● SISTEMA INICIALIZADO'}
+}
+document.querySelector('#voice').onclick=()=>{
+ const wasListening=listening;listening=false;
+ if(wasListening){document.querySelector('#listen').textContent='◎ Ativar escuta';if(continuousRec){try{continuousRec.stop()}catch(e){}}}
+ if(singleRec){try{singleRec.abort()}catch(e){}}
+ setTimeout(startSingleRecognition,wasListening?600:150);
+};
 if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;}
 </script></body></html>
