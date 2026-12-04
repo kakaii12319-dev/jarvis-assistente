@@ -1,4 +1,4 @@
 {
-  "version": "40.0.0",
-  "notes": "JARVIS MAX 40.0: navegação mobile corrigida, páginas reunidas no painel principal, isolamento de dados por conta reforçado, renovação automática de sessão, fala com texto limpo e ritmo ajustado, validação automática de frontend e backend."
+  "version": "40.1.0",
+  "notes": "JARVIS MAX 40.1: botão para limpar conversas de voz e texto, com confirmação; preserva memórias, agenda e tarefas."
 }
