@@ -1127,7 +1127,23 @@ async function cloudAuth(action){const email=document.querySelector("#cloudEmail
 document.querySelector("#cloudSignup")?.addEventListener("click",()=>cloudAuth("signup"));
 document.querySelector("#cloudLogin")?.addEventListener("click",()=>cloudAuth("login"));
 function collectJarvisLocalData(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||key===CLOUD_SESSION_KEY||/token|secret|password|api.?key/i.test(key))continue;try{data[key]=JSON.parse(localStorage.getItem(key))}catch(e){data[key]=localStorage.getItem(key)}}return data;}
-async function cloudData(action,payload){const session=cloudSession();if(!session?.access_token)throw new Error("Entre na sua conta primeiro.");const response=await fetch("/api/cloud/data",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...(payload||{})})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Falha na sincronização.");return data;}
+async function cloudData(action,payload,retry=true){
+ let session=cloudSession();
+ if(!session?.access_token)throw new Error("Entre na sua conta primeiro.");
+ const send=()=>fetch("/api/cloud/data",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...(payload||{})})});
+ let response=await send();
+ if(response.status===401&&retry&&session.refresh_token){
+  const refreshResponse=await fetch("/api/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+  const refreshed=await refreshResponse.json().catch(()=>({}));
+  if(!refreshResponse.ok||!refreshed.session?.access_token)throw new Error(refreshed.error||"Sua sessão expirou. Entre novamente.");
+  session={...refreshed.session,user_id:refreshed.user?.id||session.user_id,email:refreshed.user?.email||session.email};
+  localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(session));
+  response=await send();
+ }
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"Falha na sincronização.");
+ return data;
+}
 async function hydrateCloudAccount(){
  let loaded=false;jarvisCloudSyncPaused=true;
  try{
