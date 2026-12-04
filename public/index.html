@@ -90,7 +90,7 @@ function speak(text){
  if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');processingResponse=false;return}
  if(!text||!text.trim()){processingResponse=false;return}
  try{
-  speechSynthesis.cancel();
+  if(speakingNow)speechSynthesis.cancel();
   // Divide a resposta em frases completas para evitar uma única fala longa engasgando no Safari do iPhone.
   const sentences=(text.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text.trim()]).map(s=>s.trim()).filter(Boolean);
   const chunks=[];let current='';
@@ -112,7 +112,7 @@ function speak(text){
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
     return;
    }
-   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=1.07;u.pitch=1.0;u.volume=1;
+   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=1.03;u.pitch=1.0;u.volume=1;
    if(voice){u.voice=voice;u.lang=voice.lang}
    u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
    u.onend=()=>{if(!failed)speakNext()};
@@ -143,7 +143,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
- status.textContent='● CONECTANDO À IA';speechSynthesis.cancel();streamSpeechDone=false;
+ status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
