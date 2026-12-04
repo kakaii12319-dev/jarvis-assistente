@@ -119,7 +119,8 @@ const log=document.querySelector('#log'),input=document.querySelector('#prompt')
 const history=[];
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
- const match=text.match(/^\s*(?:jarvis[, ]*)?(?:abra|abrir|abre|acesse|acessar|entre em)\s+(?:o\s+)?(?:site\s+)?(.+?)\s*[.!?]*\s*$/i);
+ const normalized=text.trim().replace(/^(?:j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
+ const match=normalized.match(/^(?:por favor,?\s*)?(?:abra|abrir|abre|acesse|acessar|entre em|vai para|vá para|navegue para)\s+(?:o\s+)?(?:site\s+)?(.+?)\s*[.!?]*\s*$/i);
  if(!match)return null;
  let target=match[1].trim().replace(/[.!?]+$/,'').trim();
  const known={'google':'https://www.google.com','youtube':'https://www.youtube.com','instagram':'https://www.instagram.com','whatsapp':'https://web.whatsapp.com','facebook':'https://www.facebook.com','tiktok':'https://www.tiktok.com','x':'https://x.com','twitter':'https://x.com','wikipedia':'https://pt.wikipedia.org','gmail':'https://mail.google.com','netflix':'https://www.netflix.com','spotify':'https://open.spotify.com'};
