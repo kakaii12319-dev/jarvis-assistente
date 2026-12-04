@@ -299,7 +299,7 @@ body:not(.logged-out) .auth-screen{display:none}
 @media(max-width:390px){.conversation-topbar{gap:9px}.conversation-topbar strong{font-size:14px}.conversation-status{font-size:8px}.conversation-log .msg{max-width:93%;font-size:14px}.voice-control-panel .actions button{font-size:10px}}
 /* JARVIS 20.0 — acabamento responsivo e acessibilidade */
 :root{--focus-ring:#7beaff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}button:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.65)}.panel,.module-category,.auth-card,.conversation-panel{backdrop-filter:blur(12px)}.page{min-width:0}.conversation-log{scrollbar-width:thin;scrollbar-color:#23617b transparent}.app-menu{max-height:min(78svh,720px);overflow-y:auto;overscroll-behavior:contain}.auth-screen{min-height:100svh}.auth-card input{width:100%;margin:5px 0 12px}.dash-action:active,.launcher-card:active,button:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+\n/* JARVIS CLOUD — ajustes da página de planos no celular */\n#plansPage{min-height:0;padding-bottom:18px}\n#plansPage>.panel{width:100%;min-width:0}\n#plansPage .module-grid{grid-template-columns:1fr;align-items:stretch}\n#plansPage .module-card{min-width:0;overflow-wrap:anywhere}\n#plansPage .module-card ul{padding-left:20px;line-height:1.65;font-size:13px;color:#b9d5e3}\n@media(min-width:680px){#plansPage .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#plansPage .module-card:last-child:nth-child(3){grid-column:1/-1}}\n</style>
 </head>
 <body class="logged-out"><main>
 <section id="authScreen" class="auth-screen">
@@ -621,6 +621,7 @@ function renderMissionControl(){
 }
 document.querySelector('#refreshMissionControl').addEventListener('click',renderMissionControl);
 function showPage(target){
+ window.scrollTo({top:0,left:0,behavior:'auto'});
  const modulePages=['agendaPage','tasksPage','memoryPage','remindersPage','financePage','toolsPage','notesPage','listsPage','routinesPage','briefingPage','mediaPage','privacyPage','diagnosticsPage','customCommandsPage','globalSearchPage','historyPage','missionControlPage'];const activeTab=modulePages.includes(target)?'modulesPage':target;document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===activeTab));
  if(target==='agendaPage')renderAgenda();if(target==='tasksPage')renderTasks();if(target==='memoryPage')renderMemories();if(target==='remindersPage')renderReminders();if(target==='financePage')renderFinance();if(target==='notesPage')renderNotes();if(target==='listsPage')renderLists();if(target==='routinesPage')renderRoutines();if(target==='briefingPage')renderBriefing();if(target==='diagnosticsPage')document.querySelector('#diagnosticsContent').innerHTML='';if(target==='customCommandsPage')renderCustomCommands();if(target==='globalSearchPage')renderGlobalSearch('');if(target==='historyPage')renderHistorySearch('');if(target==='missionControlPage')renderMissionControl();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
