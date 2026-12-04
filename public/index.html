@@ -163,7 +163,14 @@ document.querySelector('#form').addEventListener('submit',async e=>{
    for(const event of events){
     const line=event.split(/\r?\n/).find(x=>x.startsWith('data:'));if(!line)continue;
     const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;
-    const piece=JSON.parse(payload).text||'';if(!piece)continue;
+    const data=JSON.parse(payload);
+    if(Array.isArray(data.sources)||Array.isArray(data.suggestions)){
+     const sourceBox=document.createElement('div');sourceBox.className='msg jarvis';sourceBox.style.maxWidth='100%';sourceBox.style.fontSize='12px';
+     if(data.sources?.length){const heading=document.createElement('strong');heading.textContent='Fontes consultadas';sourceBox.appendChild(heading);data.sources.forEach(source=>{const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='↗ '+source.title;a.style.display='block';a.style.color='#51d9ff';a.style.marginTop='7px';sourceBox.appendChild(a)})}
+     if(data.suggestions?.length){const heading=document.createElement('div');heading.textContent='Pesquisas relacionadas';heading.style.marginTop='9px';sourceBox.appendChild(heading);data.suggestions.forEach(query=>{const a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(query);a.target='_blank';a.rel='noopener noreferrer';a.textContent=query;a.style.display='block';a.style.color='#9bd8e9';a.style.marginTop='5px';sourceBox.appendChild(a)})}
+     log.appendChild(sourceBox);log.scrollTop=log.scrollHeight;continue;
+    }
+    const piece=data.text||'';if(!piece)continue;
     gotText=true;answer+=piece;pendingSpeech+=piece;reply.textContent=answer;log.scrollTop=log.scrollHeight;
     // A resposta será falada inteira ao final para evitar falhas de fila no Safari do iPhone.
    }
