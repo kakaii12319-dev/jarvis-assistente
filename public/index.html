@@ -123,7 +123,12 @@ function speak(text){
    };
    speechSynthesis.resume();speechSynthesis.speak(u);
   }
-  speakNext();
+  // Aquece o mecanismo de voz do Safari antes da primeira frase para reduzir o corte no começo.
+  const warmup=new SpeechSynthesisUtterance('J.A.R.V.I.S.');warmup.lang=voice?voice.lang:'pt-BR';warmup.volume=0;
+  if(voice)warmup.voice=voice;
+  warmup.onend=()=>speakNext();
+  warmup.onerror=()=>speakNext();
+  speechSynthesis.speak(warmup);speechSynthesis.resume();
  }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}
 }
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
