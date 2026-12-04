@@ -115,9 +115,10 @@ let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
     input.value=(finalText+interim).trim();
    };
    rec.onerror=e=>{
-    voiceRequestPending=false;
     const reason=e.error||'erro-desconhecido';
-    const hints={'not-allowed':'O Safari ou o iPhone bloqueou o reconhecimento.','service-not-allowed':'O serviço de reconhecimento não foi autorizado.','audio-capture':'O iPhone não conseguiu iniciar o áudio.','network':'Falha de conexão com o serviço de reconhecimento.','no-speech':'Não detectei fala. Toque em Falar comigo e fale logo em seguida.'};
+    voiceRequestPending=false;recognitionStarting=false;
+    if(singleRec===rec)singleRec=null;
+    const hints={'not-allowed':'O Safari ou o iPhone bloqueou o reconhecimento.','service-not-allowed':'O serviço de reconhecimento não foi autorizado.','audio-capture':'O microfone do iPhone ainda está ocupado. Aguarde 2 segundos e toque em Falar comigo novamente.','network':'Falha de conexão com o serviço de reconhecimento.','no-speech':'Não detectei fala. Toque em Falar comigo e fale logo em seguida.'};
     if(reason!=='aborted')add('Falha no reconhecimento: '+reason+'. '+(hints[reason]||''),'jarvis');
    };
    rec.onend=()=>{
