@@ -1,4 +1,4 @@
 {
-  "version": "10.0.0",
-  "notes": "JARVIS 10.0: Central de Missões com visão consolidada de tarefas, compromissos, lembretes e resumo financeiro local."
+  "version": "10.1.0",
+  "notes": "JARVIS CLOUD: cadastro e login de usuários, backup e restauração manual dos dados por conta, com isolamento por usuário no Supabase."
 }
