@@ -37,7 +37,8 @@ const voiceChoice=document.querySelector('#voiceChoice'),voiceNote=document.quer
 let availableVoices=[];
 function refreshVoices(){
  if(!('speechSynthesis'in window)){voiceNote.textContent='Este navegador não oferece voz automática.';return}
- const rawVoices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('pt'));\n const seen=new Set();availableVoices=rawVoices.filter(v=>{const key=v.voiceURI||v.name+'|'+v.lang;if(seen.has(key))return false;seen.add(key);return true;});
+ const rawVoices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('pt'));
+ const seen=new Set();availableVoices=rawVoices.filter(v=>{const key=v.voiceURI||v.name+'|'+v.lang;if(seen.has(key))return false;seen.add(key);return true;});
  const saved=localStorage.getItem('jarvisVoiceURI');
  voiceChoice.innerHTML='';
  if(!availableVoices.length){voiceChoice.innerHTML='<option value="">Nenhuma voz em português encontrada</option>';voiceNote.textContent='O iPhone ainda não disponibilizou vozes em português para o Safari.';return}
@@ -50,7 +51,8 @@ function refreshVoices(){
 function selectedVoice(){return availableVoices.find(v=>v.voiceURI===voiceChoice.value)||null}
 function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.94;const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
-document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');\ndocument.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
+document.querySelector('#testVoice').onclick=()=>speak('Olá, chefe. Esta é a voz da sua J.A.R.V.I.S. Como posso ajudar?');
+document.querySelector('#refreshVoices').onclick=()=>{refreshVoices();voiceNote.textContent=availableVoices.some(v=>/felipe/i.test(v.name))?'Felipe apareceu! Selecione-o na lista.':'Lista atualizada. O Safari ainda não disponibilizou Felipe; tente fechar o Safari e reiniciar o iPhone após o download da voz.';};
 document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;add(text,'user');input.value='';history.push({role:'user',content:text});status.textContent='● PROCESSANDO';try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Falha na conexão.');history.push({role:'assistant',content:data.answer});add(data.answer,'jarvis');speak(data.answer)}catch(err){add(err.message,'jarvis')}finally{status.textContent='● SISTEMA INICIALIZADO'}});
 document.querySelector('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('O reconhecimento de voz não está disponível neste navegador. Digite sua mensagem por enquanto.','jarvis');return}const rec=new SR();rec.lang='pt-BR';rec.onstart=()=>status.textContent='● ESCUTANDO';rec.onend=()=>status.textContent='● SISTEMA INICIALIZADO';rec.onerror=()=>add('Não consegui acessar o microfone. Verifique a permissão do Safari.','jarvis');rec.onresult=e=>{input.value=e.results[0][0].transcript;document.querySelector('#form').requestSubmit()};rec.start()};
