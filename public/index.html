@@ -483,6 +483,35 @@ function updateSettingLabels(){document.querySelector('#rateValue').textContent=
 document.querySelector('#voiceRate').oninput=updateSettingLabels;document.querySelector('#voicePitch').oninput=updateSettingLabels;updateSettingLabels();
 document.querySelector('#saveSettings').onclick=()=>{localStorage.setItem('joviVoiceRate',document.querySelector('#voiceRate').value);localStorage.setItem('joviVoicePitch',document.querySelector('#voicePitch').value);add('Configurações de voz salvas, chefe.','jarvis')};
 renderAgenda();renderTasks();renderMemories();
+function handleQuickCommand(text){
+ const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'');
+ const nav=command.match(/^(?:abra|abrir|vá para|vai para|mude para|acesse|mostre)\s+(?:a\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz)$/i);
+ if(nav){
+  const key=nav[1].toLocaleLowerCase('pt-BR');
+  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage'};
+  const target=pages[key];showPage(target);
+  return 'Abrindo '+(key==='voz'||key==='conversa por voz'?'conversa por voz':key)+', chefe.';
+ }
+ if(/^(?:que horas são|que horas sao|me diga as horas|qual é a hora|qual e a hora)$/i.test(command)){
+  return 'Agora são '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+', chefe.';
+ }
+ if(/^(?:que dia é hoje|que dia e hoje|qual é a data de hoje|qual e a data de hoje|me diga a data)$/i.test(command)){
+  return 'Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', chefe.';
+ }
+ if(/^(?:como está minha lista de tarefas|como esta minha lista de tarefas|quantas tarefas tenho|status das tarefas)$/i.test(command)){
+  const tasks=readLocal(TASK_KEY),pending=tasks.filter(x=>!x.done).length,done=tasks.filter(x=>x.done).length;
+  return 'Você tem '+pending+' tarefa(s) pendente(s) e '+done+' concluída(s), chefe.';
+ }
+ if(/^(?:tenho compromissos hoje|o que tenho hoje|quais são meus compromissos hoje|quais sao meus compromissos hoje)$/i.test(command)){
+  const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+  const items=readLocal(AGENDA_KEY).filter(x=>x.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  return items.length?'Hoje você tem: '+items.map(x=>x.title+(x.time?' às '+x.time:'')).join('; ')+'.':'Você não tem compromissos registrados para hoje, chefe.';
+ }
+ if(/^(?:quantas memórias tenho|quantas memorias tenho|quantas coisas você lembra|quantas coisas voce lembra)$/i.test(command)){
+  return 'Tenho '+loadMemories().length+' informações salvas na memória deste navegador, chefe.';
+ }
+ return null;
+}
 function handleOrganizerCommand(text){
  const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim();
  let match=command.match(/^(?:adicionar|criar|anotar|agendar)s+(?:ums+)?compromissos*:s*(.+?)s*\|\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*(\d{2}:\d{2}))?$/i);
@@ -502,6 +531,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});persistModelHistory();
+ const quickReply=handleQuickCommand(text);if(quickReply){add(quickReply,'jarvis');history.push({role:'assistant',content:quickReply});persistModelHistory();speak(quickReply);processingResponse=false;return;}
  const organizerReply=handleOrganizerCommand(text);if(organizerReply){add(organizerReply,'jarvis');history.push({role:'assistant',content:organizerReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const rememberedFact=autoRememberPreference(text);if(rememberedFact)add('Anotei essa preferência na memória, chefe.','jarvis');
