@@ -93,10 +93,25 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .foot{color:#5f91a6}
 @media(max-width:390px){.hud-display{height:130px}.orb{width:98px;height:98px;flex-basis:98px}.hud-side{font-size:7px}.hud-side b{font-size:10px}.hero h1{font-size:20px}}
 
+
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 10px}
+.mode-tab{min-height:48px;background:#061b29;color:#80dff6;border:1px solid #17617a;border-radius:13px;font-size:12px;letter-spacing:.06em}
+.mode-tab.active{background:linear-gradient(135deg,#0b506b,#07364c);border-color:#50dcff;box-shadow:0 0 16px #13bde533;color:#e6faff}
+.page{display:none;flex-direction:column;gap:2px;flex:1}
+.page.active{display:flex}
+#voiceLog,#log{height:clamp(220px,34svh,430px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:13px;padding:2px 1px 8px;scroll-behavior:smooth}
+#voiceLog a,#log a{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#messagePage form{margin-top:auto}
+
 </style>
 </head>
 <body><main>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA INICIALIZADO</div></header>
+<nav class="mode-tabs" aria-label="Áreas da J.A.R.V.I.S.">
+<button type="button" class="mode-tab active" data-page="voicePage">◉ CONVERSA POR VOZ</button>
+<button type="button" class="mode-tab" data-page="messagePage">▤ MENSAGENS</button>
+</nav>
+<section id="voicePage" class="page active">
 <section class="hero">
 <div class="hud-top"><span>STARK INDUSTRIES // INTERFACE</span><span>SYS.ONLINE</span></div>
 <div class="hud-display">
@@ -108,15 +123,27 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="hud-spectrum"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="hud-bottom"><span>CORE TEMPERATURE <b>NORMAL</b></span><span>CONNECTION <b>SECURE</b></span></div>
 </section>
-<section class="panel"><div class="panel-title">Conversa</div><div id="log" aria-live="polite"><div class="msg jarvis">Sistemas online. Estou pronta para conversar, pesquisar e ajudar você, chefe.</div></div></section>
+<section class="panel"><div class="panel-title">Histórico de voz</div><div id="voiceLog" aria-live="polite"><div class="msg jarvis">Canal de voz pronto. Toque em “Falar comigo” para iniciar, chefe.</div></div></section>
 <div class="actions"><button class="secondary" type="button" id="voice">◉ Falar comigo</button><button class="secondary" type="button" id="listen">◎ Ativar escuta</button><button class="secondary" type="button" id="stop">Parar voz</button></div>
 <section class="voice-settings"><label for="voiceChoice">VOZ DA J.A.R.V.I.S.</label><div class="voice-row"><select id="voiceChoice" aria-label="Escolher voz"></select><button type="button" id="testVoice">Testar</button></div><div class="voice-actions"><button class="secondary" type="button" id="refreshVoices">↻ Atualizar vozes</button></div><p class="voice-note" id="voiceNote">Carregando as vozes disponíveis no iPhone...</p></section>
+</section>
+<section id="messagePage" class="page">
+<section class="panel"><div class="panel-title">Mensagens de texto</div><div id="log" aria-live="polite"><div class="msg jarvis">Canal de mensagens pronto. Escreva sua mensagem abaixo, chefe.</div></div></section>
 <form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
-<div class="foot">VERSÃO 0.2 • CONEXÃO SEGURA NO SERVIDOR • AÇÕES externas exigem autorização</div>
+</section>
+<div class="foot">VERSÃO 0.3 • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
 </main>
 <script>
-const log=document.querySelector('#log'),input=document.querySelector('#prompt'),status=document.querySelector('#status');
+let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
 const history=[];
+
+document.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>{
+ const target=tab.dataset.page;
+ document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item===tab));
+ document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
+ if(target==='voicePage'){log=voiceLog;}else{log=messageLog;if(listening){listening=false;if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null;}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';}}
+}));
+
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function requestedSite(text){
  let normalized=text.trim().replace(/^(?:j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'');
