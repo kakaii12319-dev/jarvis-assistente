@@ -243,7 +243,8 @@ function autoRememberPreference(text){
   [/^(?:eu )?gosto de (.+)$/i, m=>'O usuário gosta de '+m[1]+'.'],
   [/^(?:eu )?não gosto de (.+)$/i, m=>'O usuário não gosta de '+m[1]+'.'],
   [/^(?:eu )?prefiro (.+)$/i, m=>'O usuário prefere '+m[1]+'.'],
-  [/^meu hobby é (.+)$/i, m=>'O hobby do usuário é '+m[1]+'.']
+  [/^meu hobby é (.+)$/i, m=>'O hobby do usuário é '+m[1]+'.'],
+  [/^(minha mãe|minha mae|meu pai|minha irmã|minha irma|meu irmão|meu irmao|minha avó|minha avo|meu avô|meu avo|minha tia|meu tio|minha prima|meu primo|minha amiga|meu amigo|minha melhor amiga|meu melhor amigo) se chama (.+)$/i, m=>'A pessoa importante na vida do usuário, '+m[1]+', se chama '+m[2]+'.']
  ];
  let fact=null;
  for(const [pattern,build] of rules){const match=command.match(pattern);if(match){fact=build(match).slice(0,300);break;}}
