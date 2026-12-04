@@ -335,6 +335,18 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <section class="panel"><div class="panel-title">MEMÓRIA DO J.A.R.V.I.S.</div><p class="module-note">Informações guardadas no armazenamento local deste navegador. Não guarde senhas, tokens ou dados secretos.</p><div id="memoryList" class="module-list"></div><button id="clearMemories" class="secondary" type="button" style="width:100%;margin-top:12px">APAGAR TODAS AS MEMÓRIAS</button></section>
 </section>
 <section id="settingsPage" class="page">
+
+<div class="panel" id="cloudAccountPanel">
+<div class="panel-title">CONTA JARVIS CLOUD</div>
+<p class="module-note">Crie sua conta ou entre para guardar uma cópia dos dados deste navegador na sua conta privada.</p>
+<label for="cloudEmail">E-MAIL</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="seu@email.com" style="width:100%;margin:7px 0 12px">
+<label for="cloudPassword">SENHA</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres" style="width:100%;margin:7px 0 12px">
+<div class="module-grid"><button id="cloudSignup" type="button">CRIAR CONTA</button><button id="cloudLogin" class="secondary" type="button">ENTRAR</button></div>
+<div id="cloudAccountStatus" class="module-note" aria-live="polite" style="margin-top:10px">Você ainda não entrou.</div>
+<div id="cloudSyncControls" style="display:none;margin-top:12px"><button id="cloudSave" type="button" style="width:100%">SALVAR CÓPIA NA NUVEM</button><button id="cloudLoad" class="secondary" type="button" style="width:100%;margin-top:8px">RESTAURAR CÓPIA DA NUVEM</button><button id="cloudLogout" class="secondary" type="button" style="width:100%;margin-top:8px">SAIR DA CONTA</button></div>
+<p class="module-note">A restauração substitui os dados locais do JARVIS neste navegador. Faça uma cópia antes de restaurar. Nunca compartilhe sua senha.</p>
+</div>
+
 <section class="panel">
 <div class="panel-title">PERSONALIZAÇÃO</div>
 <div class="module-card"><label for="voiceRate">VELOCIDADE DA VOZ <span id="rateValue">1,03×</span></label><input class="settings-range" id="voiceRate" type="range" min="0.8" max="1.2" step="0.01" value="1.03"><label for="voicePitch">TONALIDADE DA VOZ <span id="pitchValue">1,00</span></label><input class="settings-range" id="voicePitch" type="range" min="0.8" max="1.2" step="0.01" value="1"><p class="module-note">A voz disponível depende do iOS e do Safari. Estes ajustes não instalam novas vozes.</p><button id="testVoiceSettings" class="secondary" type="button">TESTAR VOZ</button><button id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button></div>
@@ -889,4 +901,19 @@ let singleRec=null,recognitionStarting=false,voiceRequestPending=false;
  };
  if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;}
 if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+
+const CLOUD_SESSION_KEY="jarvisCloudSession";
+function cloudSession(){try{return JSON.parse(localStorage.getItem(CLOUD_SESSION_KEY)||"null")}catch(e){return null}}
+function cloudStatus(message){const el=document.querySelector("#cloudAccountStatus");if(el)el.textContent=message}
+function renderCloudSession(){const session=cloudSession(),controls=document.querySelector("#cloudSyncControls");if(controls)controls.style.display=session?.access_token?"block":"none";cloudStatus(session?.email?"Conectado como "+session.email:"Você ainda não entrou.");}
+async function cloudAuth(action){const email=document.querySelector("#cloudEmail").value.trim(),password=document.querySelector("#cloudPassword").value;if(!email||!password){cloudStatus("Informe seu e-mail e sua senha.");return}cloudStatus(action==="signup"?"Criando sua conta...":"Entrando...");try{const response=await fetch("/api/auth/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível concluir.");if(data.session?.access_token){localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify({...data.session,email:data.user?.email||email}));renderCloudSession()}else cloudStatus(data.message||"Confira seu e-mail para confirmar a conta.");}catch(e){cloudStatus(e.message||"Falha na conexão.");}}
+document.querySelector("#cloudSignup")?.addEventListener("click",()=>cloudAuth("signup"));
+document.querySelector("#cloudLogin")?.addEventListener("click",()=>cloudAuth("login"));
+function collectJarvisLocalData(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||key===CLOUD_SESSION_KEY||/token|secret|password|api.?key/i.test(key))continue;try{data[key]=JSON.parse(localStorage.getItem(key))}catch(e){data[key]=localStorage.getItem(key)}}return data;}
+async function cloudData(action,payload){const session=cloudSession();if(!session?.access_token)throw new Error("Entre na sua conta primeiro.");const response=await fetch("/api/cloud/data",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...(payload||{})})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Falha na sincronização.");return data;}
+document.querySelector("#cloudSave")?.addEventListener("click",async()=>{cloudStatus("Salvando seus dados na nuvem...");try{await cloudData("save",{data:collectJarvisLocalData()});cloudStatus("Cópia salva com sucesso na sua conta JARVIS CLOUD.");}catch(e){cloudStatus(e.message);}});
+document.querySelector("#cloudLoad")?.addEventListener("click",async()=>{if(!confirm("Restaurar a cópia da nuvem? Os dados locais atuais deste navegador serão substituídos."))return;cloudStatus("Carregando sua cópia...");try{const result=await cloudData("load");if(!result.data){cloudStatus("Ainda não existe uma cópia salva na nuvem.");return}for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key!==CLOUD_SESSION_KEY)localStorage.removeItem(key)}for(const [key,value] of Object.entries(result.data)){if(/token|secret|password|api.?key/i.test(key))continue;localStorage.setItem(key,typeof value==="string"?value:JSON.stringify(value))}cloudStatus("Cópia restaurada. Atualize a página para recarregar todos os módulos.");}catch(e){cloudStatus(e.message);}});
+document.querySelector("#cloudLogout")?.addEventListener("click",()=>{localStorage.removeItem(CLOUD_SESSION_KEY);renderCloudSession();});
+renderCloudSession();
+
 </script></body></html>
