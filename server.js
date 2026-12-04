@@ -185,7 +185,7 @@ app.post("/api/cloud/data", async (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const chatToken = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const chatToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     await verifySupabaseUser(chatToken);
     const messages = Array.isArray(req.body.messages) ? req.body.messages.slice(-12) : [];
     if (!messages.length || messages.some(m => !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000)) {
