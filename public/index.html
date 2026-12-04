@@ -203,7 +203,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 
 /* JARVIS CLOUD professional shell */
 body{padding-left:14px;padding-right:14px}
-body.logged-out main,body.logged-out #customCommandsPage,body.logged-out #globalSearchPage,body.logged-out #historyPage{visibility:hidden;pointer-events:none}
+body.logged-out main{visibility:visible;pointer-events:auto}body.logged-out main>*:not(#authScreen){visibility:hidden;pointer-events:none}body.logged-out #customCommandsPage,body.logged-out #globalSearchPage,body.logged-out #historyPage{visibility:hidden;pointer-events:none}
 .app-header{position:relative;z-index:30;padding:8px 2px 15px}
 .brand-wrap,.header-actions{display:flex;align-items:center;gap:10px}
 .brand-mark{width:36px;height:36px;border:1px solid #3b9dbb;border-radius:12px;display:grid;place-items:center;color:#78e5ff;background:linear-gradient(145deg,#123c53,#091b2a);font-size:22px;box-shadow:0 0 20px #29c5f533}
