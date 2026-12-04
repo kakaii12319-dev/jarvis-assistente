@@ -9,6 +9,7 @@ app.use(express.json({ limit: "30kb" }));
 app.use("/api/", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }));
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "jarvis-assistente", aiKeyConfigured: Boolean(process.env.GEMINI_API_KEY) }));
 
 app.post("/api/chat", async (req, res) => {
   try {
