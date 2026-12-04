@@ -201,7 +201,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 
 .mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.mission-metric{padding:15px 12px;border:1px solid #15516a;border-radius:13px;background:linear-gradient(145deg,#092638,#04121e)}.mission-metric small{display:block;color:#83adbf;font-size:10px;letter-spacing:.1em}.mission-metric strong{display:block;color:#a9f2ff;font:700 27px ui-monospace,monospace;margin:7px 0}.mission-metric span{color:#83adbf;font-size:10px}.mission-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mission-actions button{font-size:10px;padding:8px 5px}@media(max-width:390px){.mission-grid{gap:7px}.mission-metric{padding:12px 9px}}
 
-/* JARVIS CLOUD professional shell */
+/* JARVIS CLOUD professional shell */.profile-file{width:100%;padding:11px;border:1px dashed #31566b;border-radius:12px;background:#071522;color:#b9d5e3;font-size:12px}.profile-avatar-large{overflow:hidden}.profile-avatar-large img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 body{padding-left:14px;padding-right:14px}
 body.logged-out main{visibility:visible;pointer-events:auto}body.logged-out main>*:not(#authScreen){visibility:hidden;pointer-events:none}body.logged-out #customCommandsPage,body.logged-out #globalSearchPage,body.logged-out #historyPage{visibility:hidden;pointer-events:none}
 .app-header{position:relative;z-index:30;padding:8px 2px 15px}
@@ -274,13 +274,15 @@ body:not(.logged-out) .auth-screen{display:none}
 <div id="profilePanel" class="profile-panel" hidden>
 <div class="profile-card">
 <button id="profileClose" class="profile-close" type="button" aria-label="Fechar">×</button>
-<div class="profile-avatar-large" id="profileInitial">U</div>
+<div class="profile-avatar-large" id="profileAvatarView">U</div>
 <h2>Meu perfil</h2><p id="profileEmail" class="profile-email"></p>
 <label for="profileName">NOME DE EXIBIÇÃO</label>
 <input id="profileName" maxlength="40" placeholder="Como devemos chamar você?">
+<label for="profilePhoto">FOTO DE PERFIL</label>
+<input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" class="profile-file">
+<p class="module-note">A foto fica salva neste aparelho. Nome e dados da conta ficam associados ao seu login.</p>
 <button id="profileSave" type="button">SALVAR PERFIL</button>
 <button id="profileSignOut" class="secondary" type="button">SAIR DA CONTA</button>
-<p class="module-note">Seu perfil e seus dados ficam associados à sua conta.</p>
 </div>
 </div>
 <nav class="mode-tabs main-nav" aria-label="Navegação principal da J.A.R.V.I.S.">
@@ -992,12 +994,13 @@ document.querySelector("#authTabLogin").addEventListener("click",()=>setAuthMode
 document.querySelector("#authTabSignup").addEventListener("click",()=>setAuthMode("signup"));
 async function submitAuth(){const email=document.querySelector("#authEmail").value.trim(),password=document.querySelector("#authPassword").value,name=document.querySelector("#authName").value.trim();const status=document.querySelector("#authStatus");if(!email||!password){status.textContent="Informe seu e-mail e sua senha.";return}if(authMode==="signup"&&password.length<8){status.textContent="A senha precisa ter pelo menos 8 caracteres.";return}status.textContent=authMode==="signup"?"Criando sua conta...":"Entrando...";try{const response=await fetch("/api/auth/"+authMode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível concluir.");if(data.session?.access_token){localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify({...data.session,email:data.user?.email||email}));if(name)localStorage.setItem("jarvisProfileName",name);document.body.classList.remove("logged-out");renderCloudSession();renderProfile();status.textContent="Acesso autorizado."}else{status.textContent=data.message||"Conta criada. Confirme seu e-mail e depois entre.";setAuthMode("login")}}catch(e){status.textContent=e.message||"Falha na conexão."}}
 document.querySelector("#authSubmit").addEventListener("click",submitAuth);
-function renderProfile(){const session=cloudSession(),name=localStorage.getItem("jarvisProfileName")||"Usuário",initial=(name.trim()[0]||session?.email?.[0]||"U").toUpperCase();document.querySelector("#profileOpen").textContent=initial;document.querySelector("#profileInitial").textContent=initial;document.querySelector("#profileEmail").textContent=session?.email||"";document.querySelector("#profileName").value=localStorage.getItem("jarvisProfileName")||"";}
+function renderProfile(){const session=cloudSession(),name=localStorage.getItem("jarvisProfileName")||"Usuário",initial=(name.trim()[0]||session?.email?.[0]||"U").toUpperCase(),photo=localStorage.getItem("jarvisProfilePhoto");document.querySelector("#profileOpen").textContent=initial;const avatar=document.querySelector("#profileAvatarView");avatar.innerHTML=photo?"<img alt='Foto do perfil' src='"+photo+"'>":initial;document.querySelector("#profileEmail").textContent=session?.email||"";document.querySelector("#profileName").value=localStorage.getItem("jarvisProfileName")||"";}
 function openProfile(){renderProfile();document.querySelector("#profilePanel").hidden=false;closeAppMenu()}
 function closeAppMenu(){document.querySelector("#appMenu").hidden=true;document.querySelector("#menuToggle").setAttribute("aria-expanded","false")}
 document.querySelector("#profileOpen").addEventListener("click",openProfile);
 document.querySelector("#profileClose").addEventListener("click",()=>document.querySelector("#profilePanel").hidden=true);
-document.querySelector("#profileSave").addEventListener("click",()=>{const name=document.querySelector("#profileName").value.trim();if(!name){document.querySelector("#profileName").focus();return}localStorage.setItem("jarvisProfileName",name);renderProfile();document.querySelector("#profilePanel").hidden=true});
+document.querySelector("#profilePhoto").addEventListener("change",event=>{const file=event.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2097152){alert("Escolha uma imagem JPG, PNG ou WEBP de até 2 MB.");event.target.value="";return}const reader=new FileReader();reader.onload=()=>{localStorage.setItem("jarvisProfilePhoto",reader.result);renderProfile()};reader.readAsDataURL(file)});
+document.querySelector("#profileSave").addEventListener("click",async()=>{const name=document.querySelector("#profileName").value.trim();if(!name){document.querySelector("#profileName").focus();return}localStorage.setItem("jarvisProfileName",name);const session=cloudSession();try{const response=await fetch("/api/auth/profile",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({display_name:name})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível salvar o nome na conta.");}catch(error){alert(error.message+" A foto e o nome continuam salvos neste aparelho.");}renderProfile();document.querySelector("#profilePanel").hidden=true});
 document.querySelector("#profileSignOut").addEventListener("click",()=>{localStorage.removeItem(CLOUD_SESSION_KEY);document.querySelector("#profilePanel").hidden=true;document.body.classList.add("logged-out");setAuthMode("login");document.querySelector("#authStatus").textContent="Você saiu da sua conta."});
 document.querySelector("#menuToggle").addEventListener("click",()=>{const menu=document.querySelector("#appMenu"),opening=menu.hidden;menu.hidden=!opening;document.querySelector("#menuToggle").setAttribute("aria-expanded",String(opening))});
 document.querySelectorAll("[data-menu-page]").forEach(button=>button.addEventListener("click",()=>{showPage(button.dataset.menuPage);closeAppMenu()}));
