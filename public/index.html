@@ -254,6 +254,49 @@ body:not(.logged-out) .auth-screen{display:none}
 .app-menu button{min-height:42px}
 .app-menu button:focus-visible,.menu-user:focus-visible{outline:2px solid #50dcff;outline-offset:2px}
 .foot{padding:20px 8px 12px;letter-spacing:.12em;font-size:9px}
+
+/* JARVIS CLOUD 10.5 — conversas claras e retorno rápido ao painel */
+.conversation-topbar{display:flex;align-items:center;gap:12px;padding:9px 2px 14px;border-bottom:1px solid #16465d;margin:2px 0 12px}
+.back-home{width:43px;height:43px;min-height:43px;flex:0 0 43px;padding:0;border-radius:13px;background:#0d2a3d;border:1px solid #23617b;color:#9beaff;font-size:30px;line-height:1}
+.conversation-topbar>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.conversation-topbar strong{font-size:16px;color:#e9faff}
+.conversation-topbar small{font-size:11px;color:#82aabd}
+.conversation-status{margin-left:auto;white-space:nowrap;color:#61e5b0;font:9px ui-monospace,monospace;letter-spacing:.08em}
+.voice-welcome{display:flex;align-items:center;gap:13px;padding:13px 15px;margin-bottom:12px;border:1px solid #174c65;border-radius:16px;background:linear-gradient(120deg,#0b2c40,#071a29)}
+.voice-orb-small{width:47px;height:47px;flex:0 0 47px;display:grid;place-items:center;border:1px solid #48d8fa;border-radius:50%;background:radial-gradient(circle,#0e6580,#09243a);box-shadow:0 0 18px #20c9f633;color:#b9f7ff;font-size:23px}
+.voice-welcome>div:last-child{display:flex;flex-direction:column;gap:4px}
+.voice-welcome b{font-size:15px;letter-spacing:.12em;color:#e4faff}
+.voice-welcome small{font-size:11px;color:#86afc1}
+.conversation-panel{display:flex;flex-direction:column;min-height:0;flex:1;border:1px solid #194d66;border-radius:17px;background:linear-gradient(160deg,#081d2c,#061522);overflow:hidden;box-shadow:inset 0 0 22px #0b8eaa0a}
+.conversation-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;border-bottom:1px solid #173e53;background:#0a2233}
+.conversation-heading>div{display:flex;flex-direction:column;gap:3px}
+.conversation-heading b{font-size:13px;color:#e7f8ff}
+.conversation-heading small{font-size:10px;color:#7fa5b8}
+.live-pill{padding:5px 8px;border:1px solid #176b65;border-radius:20px;color:#72e7c1;font:8px ui-monospace,monospace;letter-spacing:.08em;white-space:nowrap}
+.conversation-log{height:clamp(260px,48svh,560px);min-height:260px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:15px 12px;scroll-behavior:smooth}
+.conversation-log .msg{max-width:88%;padding:12px 14px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 12px #0002}
+.conversation-log .msg.jarvis{align-self:flex-start;background:#102c40;border:1px solid #24536b;border-radius:16px 16px 16px 5px;color:#e7f5fc}
+.conversation-log .msg.user{align-self:flex-end;background:linear-gradient(135deg,#0c5975,#12425d);border:1px solid #267d9c;border-radius:16px 16px 5px 16px;color:#fff}
+.conversation-log .msg::before{display:block;margin-bottom:5px;font:9px ui-monospace,monospace;letter-spacing:.1em;color:#71d9f2}
+.conversation-log .msg.jarvis::before{content:'J.A.R.V.I.S.'}
+.conversation-log .msg.user::before{content:'VOCÊ';color:#a5e8fb}
+.conversation-log a{color:#7ee5ff;overflow-wrap:anywhere}
+.voice-control-panel{margin-top:12px;padding:13px;border:1px solid #174b63;border-radius:16px;background:#081a29}
+.voice-control-heading{margin:0 0 10px;color:#82dff4;font:10px ui-monospace,monospace;letter-spacing:.14em}
+.voice-control-panel .actions{margin:0 0 12px;gap:7px}
+.voice-control-panel .actions button{min-height:46px;font-size:11px;padding:8px 5px}
+.voice-control-panel .voice-settings{margin:0;background:#0b2030}
+#messagePage{min-height:calc(100svh - 150px)}
+#messagePage .conversation-panel{margin-bottom:10px}
+#messagePage .conversation-log{height:clamp(300px,55svh,620px);flex:1}
+#messagePage .chat-composer{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 0 max(12px,env(safe-area-inset-bottom));margin:0;background:linear-gradient(180deg,#06152200,#061522 18%)}
+#messagePage .chat-composer input{min-height:52px;border-radius:16px;background:#0a2030;border-color:#24536b;font-size:15px}
+#messagePage .chat-composer button{min-width:94px;min-height:52px;border-radius:15px;padding:0 12px;font-size:13px}
+#messagePage .chat-composer button span{margin-left:4px}
+#voicePage{gap:0}
+#voicePage .conversation-log{height:clamp(240px,39svh,470px)}
+#voicePage .voice-settings label{font-size:10px}
+@media(max-width:390px){.conversation-topbar{gap:9px}.conversation-topbar strong{font-size:14px}.conversation-status{font-size:8px}.conversation-log .msg{max-width:93%;font-size:14px}.voice-control-panel .actions button{font-size:10px}}
 </style>
 </head>
 <body class="logged-out"><main>
@@ -398,24 +441,15 @@ body:not(.logged-out) .auth-screen{display:none}
 <div class="launcher-tile"><button class="launcher-card" data-goto="missionControlPage"><span>⬡</span><b>Central de missões</b><small>Visão geral da sua rotina e prioridades</small></button></div>
 </div></section></section>
 <section id="voicePage" class="page">
-<section class="hero">
-<div class="hud-top"><span>STARK INDUSTRIES // INTERFACE</span><span>SYS.ONLINE</span></div>
-<div class="hud-display">
-<div class="hud-side left"><span>NEURAL LINK</span><b>98.7%</b><i></i><span>VOICE CORE</span><b>ACTIVE</b></div>
-<div class="orb"><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div><div class="core">✳</div></div>
-<div class="hud-side right"><span>AI CORE</span><b>READY</b><i></i><span>SECURITY</span><b>ONLINE</b></div>
-</div>
-<div class="eyebrow">PERSONAL ARTIFICIAL INTELLIGENCE</div><h1>J.A.R.V.I.S.</h1><p>À sua disposição, chefe.</p>
-<div class="hud-spectrum"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<div class="hud-bottom"><span>CORE TEMPERATURE <b>NORMAL</b></span><span>CONNECTION <b>SECURE</b></span></div>
-</section>
-<section class="panel"><div class="panel-title">Histórico de voz</div><div id="voiceLog" aria-live="polite"><div class="msg jarvis">Canal de voz pronto. Toque em “Falar comigo” para iniciar, chefe.</div></div></section>
-<div class="actions"><button class="secondary" type="button" id="voice">◉ Falar comigo</button><button class="secondary" type="button" id="listen">◎ Ativar escuta</button><button class="secondary" type="button" id="stop">Parar voz</button></div>
-<section class="voice-settings"><label for="voiceChoice">VOZ DA J.A.R.V.I.S.</label><div class="voice-row"><select id="voiceChoice" aria-label="Escolher voz"></select><button type="button" id="testVoice">Testar</button></div><div class="voice-actions"><button class="secondary" type="button" id="refreshVoices">↻ Atualizar vozes</button></div><p class="voice-note" id="voiceNote">Carregando as vozes disponíveis no iPhone...</p></section>
+<div class="conversation-topbar"><button type="button" class="back-home" data-goto="dashboardPage" aria-label="Voltar ao painel">‹</button><div><strong>Conversa por voz</strong><small>Fale naturalmente com J.A.R.V.I.S.</small></div><span class="conversation-status">● ONLINE</span></div>
+<section class="voice-welcome"><div class="voice-orb-small"><span>✳</span></div><div><b>J.A.R.V.I.S.</b><small>Assistente pessoal • Canal de voz</small></div></section>
+<section class="conversation-panel voice-conversation"><div class="conversation-heading"><div><b>Conversa</b><small>Suas mensagens e respostas</small></div><span class="live-pill">CANAL ATIVO</span></div><div id="voiceLog" class="conversation-log" aria-live="polite"><div class="msg jarvis">Canal de voz pronto. Toque em “Falar comigo” para iniciar, chefe.</div></div></section>
+<div class="voice-control-panel"><div class="voice-control-heading">CONTROLES DE VOZ</div><div class="actions"><button class="secondary" type="button" id="voice">◉ Falar comigo</button><button class="secondary" type="button" id="listen">◎ Ativar escuta</button><button class="secondary" type="button" id="stop">■ Parar</button></div><section class="voice-settings"><label for="voiceChoice">VOZ DO ASSISTENTE</label><div class="voice-row"><select id="voiceChoice" aria-label="Escolher voz"></select><button type="button" id="testVoice">Testar voz</button></div><div class="voice-actions"><button class="secondary" type="button" id="refreshVoices">↻ Atualizar vozes</button></div><p class="voice-note" id="voiceNote">Carregando as vozes disponíveis no iPhone...</p></section></div>
 </section>
 <section id="messagePage" class="page">
-<section class="panel"><div class="panel-title">Mensagens de texto</div><div id="log" aria-live="polite"><div class="msg jarvis">Canal de mensagens pronto. Escreva sua mensagem abaixo, chefe.</div></div></section>
-<form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
+<div class="conversation-topbar"><button type="button" class="back-home" data-goto="dashboardPage" aria-label="Voltar ao painel">‹</button><div><strong>Chat inteligente</strong><small>Converse por texto com J.A.R.V.I.S.</small></div><span class="conversation-status">● ONLINE</span></div>
+<section class="conversation-panel text-conversation"><div class="conversation-heading"><div><b>Mensagens</b><small>Histórico desta conversa</small></div><span class="live-pill">SEGURO</span></div><div id="log" class="conversation-log" aria-live="polite"><div class="msg jarvis">Olá, chefe! Como posso ajudar?</div></div></section>
+<form id="form" class="chat-composer"><input id="prompt" autocomplete="off" placeholder="Escreva sua mensagem..." aria-label="Mensagem"><button type="submit" aria-label="Enviar mensagem">Enviar <span>➤</span></button></form>
 </section>
 <section id="agendaPage" class="page">
 <button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button>
