@@ -91,12 +91,39 @@ function speak(text){
  if(!text||!text.trim()){processingResponse=false;return}
  try{
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=1.07;u.pitch=1.0;u.volume=1;
-  const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}
-  u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
-  u.onend=()=>{speakingNow=false;processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO'};
-  u.onerror=e=>{speakingNow=false;processingResponse=false;add('O iPhone bloqueou a reprodução da resposta ('+(e.error||'erro de voz')+').','jarvis');if(listening)setTimeout(()=>startContinuous(),700)};
-  speechSynthesis.speak(u);speechSynthesis.resume();
+  // Divide a resposta em frases completas para evitar uma única fala longa engasgando no Safari do iPhone.
+  const sentences=(text.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text.trim()]).map(s=>s.trim()).filter(Boolean);
+  const chunks=[];let current='';
+  for(const sentence of sentences){
+   if(current&&(current.length+sentence.length+1)>180){chunks.push(current);current=''}
+   if(sentence.length>180){
+    const words=sentence.split(/\s+/);
+    for(const word of words){
+     if(current&&(current.length+word.length+1)>180){chunks.push(current);current=''}
+     current+=(current?' ':'')+word;
+    }
+   }else current+=(current?' ':'')+sentence;
+  }
+  if(current)chunks.push(current);
+  const voice=selectedVoice();let index=0,failed=false;
+  function speakNext(){
+   if(index>=chunks.length){
+    speakingNow=false;processingResponse=false;
+    if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
+    return;
+   }
+   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=1.07;u.pitch=1.0;u.volume=1;
+   if(voice){u.voice=voice;u.lang=voice.lang}
+   u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
+   u.onend=()=>{if(!failed)speakNext()};
+   u.onerror=e=>{
+    if(failed)return;failed=true;speakingNow=false;processingResponse=false;
+    add('O iPhone interrompeu a reprodução da voz ('+(e.error||'erro de voz')+').','jarvis');
+    if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
+   };
+   speechSynthesis.speak(u);speechSynthesis.resume();
+  }
+  speakNext();
  }catch(e){speakingNow=false;processingResponse=false;add('Falha ao iniciar a voz: '+(e.message||'erro do Safari'),'jarvis')}
 }
 voiceChoice.addEventListener('change',()=>{localStorage.setItem('jarvisVoiceURI',voiceChoice.value);});
