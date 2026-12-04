@@ -127,6 +127,24 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .system-meter i{display:block;height:100%;background:linear-gradient(90deg,#087b9d,#50dcff);box-shadow:0 0 8px #50dcff}
 .dash-disclaimer{font-size:10px;line-height:1.4;color:#688b9d;margin:13px 0 0}
 
+
+/* Jovi 2.0 modules */
+.mode-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mode-tab{font-size:10px;padding:6px 2px;min-height:42px}
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.module-card{background:#041522;border:1px solid #15516a;border-radius:14px;padding:12px}
+.module-card label{display:block;color:#8ddff2;font-size:11px;letter-spacing:.08em;margin-bottom:7px}
+.module-card input,.module-card select{width:100%;min-width:0;background:#061b29;border:1px solid #15516a;border-radius:10px;padding:11px;color:#effaff;font-size:15px;margin-bottom:8px}
+.module-card button{width:100%;min-height:42px;font-size:12px;padding:8px}
+.module-list{display:flex;flex-direction:column;gap:8px}
+.module-item{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#082033;border:1px solid #14516a;border-radius:12px;padding:11px;font-size:13px}
+.module-item small{display:block;color:#80b8ca;margin-top:4px}
+.module-item button{min-height:34px;padding:6px 10px;font-size:11px;flex:0 0 auto}
+.module-empty{color:#80aabd;font-size:13px;padding:12px 4px}
+.module-note{font-size:11px;line-height:1.5;color:#759bad;margin:9px 2px}
+.settings-range{width:100%;accent-color:#50dcff}
+@media(max-width:390px){.mode-tabs{gap:4px}.mode-tab{font-size:9px}.module-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body><main>
@@ -135,6 +153,10 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <button type="button" class="mode-tab active" data-page="dashboardPage">⌂ PAINEL</button>
 <button type="button" class="mode-tab" data-page="voicePage">◉ VOZ</button>
 <button type="button" class="mode-tab" data-page="messagePage">▤ MENSAGENS</button>
+<button type="button" class="mode-tab" data-page="agendaPage">◷ AGENDA</button>
+<button type="button" class="mode-tab" data-page="tasksPage">✓ TAREFAS</button>
+<button type="button" class="mode-tab" data-page="memoryPage">▣ MEMÓRIA</button>
+<button type="button" class="mode-tab" data-page="settingsPage">⚙ AJUSTES</button>
 </nav>
 <section id="dashboardPage" class="page active">
 <section class="dash-welcome">
@@ -183,14 +205,46 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <section class="panel"><div class="panel-title">Mensagens de texto</div><div id="log" aria-live="polite"><div class="msg jarvis">Canal de mensagens pronto. Escreva sua mensagem abaixo, chefe.</div></div></section>
 <form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
 </section>
-<div class="foot">VERSÃO 0.3 • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
+<section id="agendaPage" class="page">
+<section class="panel">
+<div class="panel-title">AGENDA PESSOAL</div>
+<div class="module-grid">
+<div class="module-card"><label for="agendaTitle">COMPROMISSO</label><input id="agendaTitle" placeholder="Ex.: Consulta, aniversário..."></div>
+<div class="module-card"><label for="agendaDate">DATA</label><input id="agendaDate" type="date"></div>
+<div class="module-card"><label for="agendaTime">HORÁRIO</label><input id="agendaTime" type="time"></div>
+<div class="module-card" style="display:flex;align-items:end"><button id="saveAgenda" type="button">＋ SALVAR COMPROMISSO</button></div>
+</div>
+<p class="module-note">Os compromissos ficam salvos neste navegador do iPhone.</p>
+<div class="panel-title" style="margin-top:18px">PRÓXIMOS COMPROMISSOS</div><div id="agendaList" class="module-list"></div>
+</section>
+</section>
+<section id="tasksPage" class="page">
+<section class="panel">
+<div class="panel-title">GERENCIADOR DE TAREFAS</div>
+<div class="module-card"><label for="taskTitle">NOVA TAREFA</label><input id="taskTitle" placeholder="O que precisa ser feito?"><button id="saveTask" type="button">＋ ADICIONAR TAREFA</button></div>
+<div class="panel-title" style="margin-top:18px">MINHAS TAREFAS</div><div id="taskList" class="module-list"></div>
+</section>
+</section>
+<section id="memoryPage" class="page">
+<section class="panel"><div class="panel-title">MEMÓRIA DO JOVI</div><p class="module-note">Informações guardadas no armazenamento local deste navegador. Não guarde senhas, tokens ou dados secretos.</p><div id="memoryList" class="module-list"></div><button id="clearMemories" class="secondary" type="button" style="width:100%;margin-top:12px">APAGAR TODAS AS MEMÓRIAS</button></section>
+</section>
+<section id="settingsPage" class="page">
+<section class="panel">
+<div class="panel-title">PERSONALIZAÇÃO</div>
+<div class="module-card"><label for="voiceRate">VELOCIDADE DA VOZ <span id="rateValue">1,03×</span></label><input class="settings-range" id="voiceRate" type="range" min="0.8" max="1.2" step="0.01" value="1.03"><label for="voicePitch">TONALIDADE DA VOZ <span id="pitchValue">1,00</span></label><input class="settings-range" id="voicePitch" type="range" min="0.8" max="1.2" step="0.01" value="1"><p class="module-note">A voz disponível depende do iOS e do Safari. Estes ajustes não instalam novas vozes.</p><button id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button></div>
+<div class="panel-title" style="margin-top:18px">HISTÓRICO DE CONVERSAS</div><p class="module-note">O Jovi mantém as últimas mensagens neste navegador para continuar o contexto após atualizar a página.</p><button id="clearHistory" class="secondary" type="button" style="width:100%">LIMPAR HISTÓRICO LOCAL</button>
+</section>
+</section>
+<div class="foot">VERSÃO 2.0 • CENTRAL DE COMANDO STARK • JOVI ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
 </main>
 <script>
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
-const history=[];
+const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistory')||'[]');return Array.isArray(v)?v.slice(-8):[]}catch(e){return []}})();
+function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-8)))}catch(e){}}
 
 function showPage(target){
  document.querySelectorAll('.mode-tab').forEach(item=>item.classList.toggle('active',item.dataset.page===target));
+ if(target==='agendaPage')renderAgenda();if(target==='tasksPage')renderTasks();if(target==='memoryPage')renderMemories();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===target));
  if(target==='voicePage')log=voiceLog;else if(target==='messagePage')log=messageLog;
  if(target!=='voicePage'&&listening){listening=false;if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null;}document.querySelector('#listen').textContent='◎ Ativar escuta';document.querySelector('#voice').textContent='◉ Falar comigo';}
@@ -205,7 +259,12 @@ function updateDashboardClock(){
 }
 updateDashboardClock();setInterval(updateDashboardClock,1000);
 
-function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;saveVisibleMessage(text,who,log===voiceLog?'voice':'text');return el}
+const CHAT_STORE='joviChatHistory';
+function loadChatStore(){try{const data=JSON.parse(localStorage.getItem(CHAT_STORE)||'[]');return Array.isArray(data)?data.slice(-120):[]}catch(e){return []}}
+function saveVisibleMessage(text,who,channel){try{const data=loadChatStore();data.push({text:String(text).slice(0,4000),who,channel,at:Date.now()});localStorage.setItem(CHAT_STORE,JSON.stringify(data.slice(-120)))}catch(e){}}
+function restoreVisibleMessages(){const data=loadChatStore();for(const item of data){const target=item.channel==='voice'?voiceLog:messageLog;const el=document.createElement('div');el.className='msg '+(item.who==='user'?'user':'jarvis');el.textContent=item.text;target.appendChild(el)}voiceLog.scrollTop=voiceLog.scrollHeight;messageLog.scrollTop=messageLog.scrollHeight}
+restoreVisibleMessages();
 function normalizeWakeName(text){return text.replace(/^\s*jovem(?=[\s,;:.!?]|$)/i,'Jovi').trim();}
 const MEMORY_KEY='joviMemories';
 function loadMemories(){try{const value=JSON.parse(localStorage.getItem(MEMORY_KEY)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string').slice(0,30):[]}catch(e){return []}}
@@ -360,7 +419,7 @@ function speak(text,onComplete){
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
     return;
    }
-   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=1.03;u.pitch=1.0;u.volume=1;
+   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=Number(localStorage.getItem('joviVoiceRate'))||1.03;u.pitch=Number(localStorage.getItem('joviVoicePitch'))||1;u.volume=1;
    if(voice){u.voice=voice;u.lang=voice.lang}
    u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
    u.onend=()=>{if(!failed)speakNext()};
@@ -386,19 +445,66 @@ document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
 let streamSpeechDone=true;
 function queueStreamSpeech(text){
  if(!text.trim()||!('speechSynthesis'in window))return;
- const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=1.02;
+ const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=Number(localStorage.getItem('joviVoiceRate'))||1.03;u.pitch=Number(localStorage.getItem('joviVoicePitch'))||1;
  const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}
  u.onstart=()=>{speakingNow=true;if(continuousRec){try{continuousRec.stop()}catch(e){}}};
  u.onend=()=>{speakingNow=false;if(streamSpeechDone&&!speechSynthesis.speaking&&!speechSynthesis.pending&&listening)startContinuous()};
  speechSynthesis.speak(u);
 }
+
+const AGENDA_KEY='joviAgenda',TASK_KEY='joviTasks';
+function readLocal(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function writeLocal(key,items){try{localStorage.setItem(key,JSON.stringify(items))}catch(e){status.textContent='● ARMAZENAMENTO INDISPONÍVEL'}}
+function safeText(value){return String(value||'').replace(/[<>]/g,'').trim().slice(0,160)}
+function renderAgenda(){
+ const list=document.querySelector('#agendaList');if(!list)return;list.innerHTML='';
+ const items=readLocal(AGENDA_KEY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(!items.length){list.innerHTML='<div class="module-empty">Nenhum compromisso cadastrado.</div>';return}
+ items.forEach(item=>{const row=document.createElement('div');row.className='module-item';const info=document.createElement('div');info.textContent=item.title;const meta=document.createElement('small');meta.textContent=new Date(item.date+'T'+(item.time||'12:00')).toLocaleDateString('pt-BR')+(item.time?' • '+item.time:'');info.appendChild(meta);const del=document.createElement('button');del.className='secondary';del.textContent='Excluir';del.onclick=()=>{writeLocal(AGENDA_KEY,readLocal(AGENDA_KEY).filter(x=>x.id!==item.id));renderAgenda()};row.append(info,del);list.appendChild(row)});
+}
+function renderTasks(){
+ const list=document.querySelector('#taskList');if(!list)return;list.innerHTML='';const items=readLocal(TASK_KEY);
+ if(!items.length){list.innerHTML='<div class="module-empty">Nenhuma tarefa cadastrada.</div>';return}
+ items.forEach((item,index)=>{const row=document.createElement('div');row.className='module-item';const info=document.createElement('div');info.textContent=(item.done?'✓ ':'')+item.title; if(item.done)info.style.textDecoration='line-through';const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='5px';const done=document.createElement('button');done.className='secondary';done.textContent=item.done?'Reabrir':'Concluir';done.onclick=()=>{const all=readLocal(TASK_KEY);all[index].done=!all[index].done;writeLocal(TASK_KEY,all);renderTasks()};const del=document.createElement('button');del.className='secondary';del.textContent='×';del.onclick=()=>{const all=readLocal(TASK_KEY);all.splice(index,1);writeLocal(TASK_KEY,all);renderTasks()};actions.append(done,del);row.append(info,actions);list.appendChild(row)});
+}
+function renderMemories(){
+ const list=document.querySelector('#memoryList');if(!list)return;list.innerHTML='';const items=loadMemories();
+ if(!items.length){list.innerHTML='<div class="module-empty">Ainda não há memórias salvas.</div>';return}
+ items.forEach((item,index)=>{const row=document.createElement('div');row.className='module-item';const info=document.createElement('div');info.textContent=item;const del=document.createElement('button');del.className='secondary';del.textContent='Excluir';del.onclick=()=>{const all=loadMemories();all.splice(index,1);saveMemories(all);renderMemories()};row.append(info,del);list.appendChild(row)});
+}
+document.querySelector('#saveAgenda').onclick=()=>{const title=safeText(document.querySelector('#agendaTitle').value),date=document.querySelector('#agendaDate').value,time=document.querySelector('#agendaTime').value;if(!title||!date){alert('Informe o compromisso e a data.');return}const items=readLocal(AGENDA_KEY);items.push({id:Date.now().toString(),title,date,time});writeLocal(AGENDA_KEY,items);document.querySelector('#agendaTitle').value='';renderAgenda();};
+document.querySelector('#saveTask').onclick=()=>{const title=safeText(document.querySelector('#taskTitle').value);if(!title)return;const items=readLocal(TASK_KEY);items.push({id:Date.now().toString(),title,done:false});writeLocal(TASK_KEY,items);document.querySelector('#taskTitle').value='';renderTasks();};
+document.querySelector('#clearMemories').onclick=()=>{if(confirm('Apagar todas as memórias salvas neste navegador?')){saveMemories([]);renderMemories()}};
+document.querySelector('#clearHistory').onclick=()=>{if(confirm('Apagar o histórico local de conversas?')){localStorage.removeItem(CHAT_STORE);localStorage.removeItem('joviModelHistory');history.length=0;voiceLog.innerHTML='';messageLog.innerHTML='';}};
+const savedRate=Number(localStorage.getItem('joviVoiceRate'))||1.03,savedPitch=Number(localStorage.getItem('joviVoicePitch'))||1;
+document.querySelector('#voiceRate').value=savedRate;document.querySelector('#voicePitch').value=savedPitch;
+function updateSettingLabels(){document.querySelector('#rateValue').textContent=Number(document.querySelector('#voiceRate').value).toFixed(2).replace('.',',')+'×';document.querySelector('#pitchValue').textContent=Number(document.querySelector('#voicePitch').value).toFixed(2).replace('.',',')}
+document.querySelector('#voiceRate').oninput=updateSettingLabels;document.querySelector('#voicePitch').oninput=updateSettingLabels;updateSettingLabels();
+document.querySelector('#saveSettings').onclick=()=>{localStorage.setItem('joviVoiceRate',document.querySelector('#voiceRate').value);localStorage.setItem('joviVoicePitch',document.querySelector('#voicePitch').value);add('Configurações de voz salvas, chefe.','jarvis')};
+renderAgenda();renderTasks();renderMemories();
+function handleOrganizerCommand(text){
+ const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim();
+ let match=command.match(/^(?:adicionar|criar|anotar|agendar)s+(?:ums+)?compromissos*:s*(.+?)s*\|\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*(\d{2}:\d{2}))?$/i);
+ if(match){const items=readLocal(AGENDA_KEY);items.push({id:Date.now().toString(),title:safeText(match[1]),date:match[2],time:match[3]||''});writeLocal(AGENDA_KEY,items);renderAgenda();return 'Compromisso adicionado à agenda, chefe.'}
+ if(/^(?:minha agenda|meus compromissos|quais são meus compromissos|quais sao meus compromissos)$/i.test(command)){const items=readLocal(AGENDA_KEY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return items.length?'Seus compromissos são: '+items.map(x=>x.title+' em '+x.date+(x.time?' às '+x.time:'')).join('; '):'Sua agenda está vazia, chefe.'}
+ match=command.match(/^(?:adicionar|criar)s+tarefas*:s*(.+)$/i);
+ if(match){const items=readLocal(TASK_KEY);items.push({id:Date.now().toString(),title:safeText(match[1]),done:false});writeLocal(TASK_KEY,items);renderTasks();return 'Tarefa adicionada, chefe.'}
+ if(/^(?:minhas tarefas|listar tarefas|o que tenho para fazer)$/i.test(command)){const items=readLocal(TASK_KEY).filter(x=>!x.done);return items.length?'Você ainda tem estas tarefas: '+items.map((x,i)=>(i+1)+'. '+x.title).join('; '):'Você não tem tarefas pendentes, chefe.'}
+ match=command.match(/^(?:concluir|finalizar)s+tarefas+(\d+)$/i);
+ if(match){const items=readLocal(TASK_KEY),index=Number(match[1])-1;if(!items[index])return 'Não encontrei essa tarefa, chefe.';items[index].done=true;writeLocal(TASK_KEY,items);renderTasks();return 'Tarefa concluída, chefe.'}
+ return null;
+}
+async function checkServerHealth(){try{const r=await fetch('/api/health',{cache:'no-store'});const data=await r.json();const badge=document.querySelector('#status');badge.textContent=r.ok&&data.status==='ok'?'● SERVIDOR ONLINE':'● SERVIDOR COM ALERTA'}catch(e){document.querySelector('#status').textContent='● SERVIDOR INDISPONÍVEL'}}
+checkServerHealth();
+
 document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
- add(text,'user');input.value='';history.push({role:'user',content:text});
- const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
+ add(text,'user');input.value='';history.push({role:'user',content:text});persistModelHistory();
+ const organizerReply=handleOrganizerCommand(text);if(organizerReply){add(organizerReply,'jarvis');history.push({role:'assistant',content:organizerReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
+ const memoryReply=handleMemoryCommand(text);if(memoryReply){add(memoryReply,'jarvis');history.push({role:'assistant',content:memoryReply});persistModelHistory();processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);return;}
  const rememberedFact=autoRememberPreference(text);if(rememberedFact)add('Anotei essa preferência na memória, chefe.','jarvis');
- const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});status.textContent='● J.A.R.V.I.S. FALANDO';speak(openingMessage,()=>{status.textContent='● ABRINDO SITE';window.location.assign(siteRequest.url)});return;}
+ const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});persistModelHistory();status.textContent='● J.A.R.V.I.S. FALANDO';speak(openingMessage,()=>{status.textContent='● ABRINDO SITE';window.location.assign(siteRequest.url)});return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
@@ -427,7 +533,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
    }
   }
   if(!gotText)throw new Error('A IA não retornou uma resposta. Tente novamente.');
-  history.push({role:'assistant',content:answer});streamSpeechDone=true;speak(answer);
+  history.push({role:'assistant',content:answer});persistModelHistory();streamSpeechDone=true;speak(answer);
   if(!speechSynthesis.speaking&&!speechSynthesis.pending&&listening)startContinuous();
  }catch(err){reply.textContent=err.message;streamSpeechDone=true;processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700)}
  finally{status.textContent='● SISTEMA INICIALIZADO'}
