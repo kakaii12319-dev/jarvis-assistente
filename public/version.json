@@ -1,4 +1,4 @@
 {
-  "version": "10.2.0",
-  "notes": "Nova experiência JARVIS CLOUD: cadastro e login como primeira tela, perfil do usuário e menu compacto de navegação."
+  "version": "10.3.0",
+  "notes": "Perfil JARVIS Cloud: nome de exibição sincronizado com a conta e foto de perfil local."
 }
