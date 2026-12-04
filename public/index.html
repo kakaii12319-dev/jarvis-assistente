@@ -91,7 +91,7 @@ function speak(text){
  if(!text||!text.trim()){processingResponse=false;return}
  try{
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=.94;
+  const u=new SpeechSynthesisUtterance(text.trim());u.lang='pt-BR';u.rate=1.07;u.pitch=1.0;u.volume=1;
   const v=selectedVoice();if(v){u.voice=v;u.lang=v.lang}
   u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
   u.onend=()=>{speakingNow=false;processingResponse=false;if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO'};
