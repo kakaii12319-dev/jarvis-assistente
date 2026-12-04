@@ -530,6 +530,48 @@ body:not(.logged-out) .auth-screen{display:none}
 <section id="globalSearchPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">BUSCA GLOBAL</div><input id="globalSearchInput" type="search" placeholder="Buscar em notas, tarefas, agenda, memória..."><div id="globalSearchResults" class="module-list" style="margin-top:12px"></div></section></section>
 <section id="historyPage" class="page"><button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">HISTÓRICO INTELIGENTE</div><input id="historySearchInput" type="search" placeholder="Pesquisar conversas..."><div id="historySearchResults" class="module-list" style="margin-top:12px"></div></section></section>
 <script>
+/* JARVIS 30.1 — armazenamento isolado por conta */
+(()=>{
+ const rawGet=Storage.prototype.getItem,rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem,rawKey=Storage.prototype.key;
+ const rawLength=Object.getOwnPropertyDescriptor(Storage.prototype,'length');
+ const SESSION='jarvisCloudSession',MIGRATED='__jarvis_legacy_data_migrated_v1';
+ const userId=()=>{
+  try{const s=JSON.parse(rawGet.call(localStorage,SESSION)||'null');return String(s?.user?.id||s?.user_id||'').replace(/[^a-zA-Z0-9_-]/g,'')}
+  catch(e){return ''}
+ };
+ const prefix=()=>{const id=userId();return id?'__jarvis_user_'+id+'__':''};
+ const scopedKey=(key)=>key===SESSION?SESSION:prefix()+String(key);
+ const migrateLegacy=(id)=>{
+  if(!id||rawGet.call(localStorage,MIGRATED)==='1')return;
+  const p='__jarvis_user_'+id+'__',keys=[];
+  for(let i=0;i<rawLength.get.call(localStorage);i++){const k=rawKey.call(localStorage,i);if(k&&k!==SESSION&&k!==MIGRATED&&!k.startsWith('__jarvis_user_'))keys.push(k)}
+  for(const k of keys){if(rawGet.call(localStorage,p+k)===null)rawSet.call(localStorage,p+k,rawGet.call(localStorage,k));rawRemove.call(localStorage,k)}
+  rawSet.call(localStorage,MIGRATED,'1');
+ };
+ const currentId=userId();if(currentId)migrateLegacy(currentId);
+ Storage.prototype.getItem=function(key){if(this!==localStorage)return rawGet.call(this,key);return rawGet.call(this,scopedKey(key))};
+ Storage.prototype.setItem=function(key,value){
+  if(this!==localStorage)return rawSet.call(this,key,value);
+  if(String(key)===SESSION){
+   try{const next=JSON.parse(String(value));const id=String(next?.user?.id||next?.user_id||'').replace(/[^a-zA-Z0-9_-]/g,'');if(id)migrateLegacy(id)}catch(e){}
+   return rawSet.call(this,SESSION,value);
+  }
+  return rawSet.call(this,scopedKey(key),value);
+ };
+ Storage.prototype.removeItem=function(key){if(this!==localStorage)return rawRemove.call(this,key);return rawRemove.call(this,scopedKey(key))};
+ Storage.prototype.key=function(index){
+  if(this!==localStorage)return rawKey.call(this,index);
+  const p=prefix(),keys=[];
+  for(let i=0;i<rawLength.get.call(localStorage);i++){const k=rawKey.call(localStorage,i);if(!k)continue;if(k===SESSION||(p&&k.startsWith(p))||(!p&&!k.startsWith('__jarvis_user_')&&k!==MIGRATED))keys.push(k===SESSION?k:k.startsWith(p)?k.slice(p.length):k)}
+  return keys[index]??null;
+ };
+ Object.defineProperty(Storage.prototype,'length',{configurable:true,enumerable:true,get(){
+  if(this!==localStorage)return rawLength.get.call(this);
+  let count=0;for(let i=0;i<rawLength.get.call(localStorage);i++){const k=rawKey.call(localStorage,i),p=prefix();if(k===SESSION||(p&&k.startsWith(p))||(!p&&!k.startsWith('__jarvis_user_')&&k!==MIGRATED))count++}return count;
+ }});
+})();
+</script>
+<script>
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
 const history=(()=>{try{const v=JSON.parse(localStorage.getItem('joviModelHistory')||'[]');return Array.isArray(v)?v.slice(-8):[]}catch(e){return []}})();
 function persistModelHistory(){try{localStorage.setItem('joviModelHistory',JSON.stringify(history.slice(-8)))}catch(e){}}
