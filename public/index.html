@@ -810,13 +810,23 @@ function startContinuous(){
  }
 }
 document.querySelector('#listen').onclick=()=>{listening=!listening;document.querySelector('#listen').textContent=listening?'■ Desativar escuta':'◎ Ativar escuta';document.querySelector('#voice').textContent=listening?'■ Conversa automática ativa':'◉ Iniciar conversa';if(listening){processingResponse=false;startContinuous()}else{if(continuousRec){try{continuousRec.stop()}catch(e){}}status.textContent='● SISTEMA INICIALIZADO'}};
+function prepareSpeechText(value){
+ return String(value||'')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+  .replace(/https?:\/\/\S+/gi,'')
+  .replace(/```[\s\S]*?```/g,' código omitido ')
+  .replace(/[*_#>|~`]/g,' ')
+  .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')
+  .replace(/\s+/g,' ').trim();
+}
 function speak(text,onComplete){
  if(!('speechSynthesis'in window)){add('A voz automática não está disponível neste Safari.','jarvis');processingResponse=false;if(onComplete)onComplete();return}
- if(!text||!text.trim()){processingResponse=false;return}
+ const spokenText=prepareSpeechText(text);
+ if(!spokenText){processingResponse=false;if(onComplete)onComplete();return}
  try{
   if(speakingNow)speechSynthesis.cancel();
-  // Divide a resposta em frases completas para evitar uma única fala longa engasgando no Safari do iPhone.
-  const sentences=(text.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text.trim()]).map(s=>s.trim()).filter(Boolean);
+  // Frases limpas e pausas naturais reduzem a leitura de símbolos e links pelo leitor do iPhone.
+  const sentences=(spokenText.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[spokenText]).map(s=>s.trim()).filter(Boolean);
   const chunks=[];let current='';
   for(const sentence of sentences){
    if(current&&(current.length+sentence.length+1)>180){chunks.push(current);current=''}
@@ -836,7 +846,7 @@ function speak(text,onComplete){
     if(listening)setTimeout(()=>startContinuous(),700);else status.textContent='● SISTEMA INICIALIZADO';
     return;
    }
-   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=Number(localStorage.getItem('joviVoiceRate'))||1.03;u.pitch=Number(localStorage.getItem('joviVoicePitch'))||1;u.volume=1;
+   const u=new SpeechSynthesisUtterance(chunks[index++]);u.lang='pt-BR';u.rate=Number(localStorage.getItem('joviVoiceRate'))||0.98;u.pitch=Number(localStorage.getItem('joviVoicePitch'))||1;u.volume=1;
    if(voice){u.voice=voice;u.lang=voice.lang}
    u.onstart=()=>{speakingNow=true;status.textContent='● J.A.R.V.I.S. FALANDO';if(continuousRec){try{continuousRec.abort()}catch(e){}continuousRec=null}};
    u.onend=()=>{if(!failed)speakNext()};
