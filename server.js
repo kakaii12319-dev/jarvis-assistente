@@ -58,13 +58,27 @@ function sendSearchFallback(res, results, query) {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "A conexão gratuita com a IA ainda não foi configurada no servidor." });
-    }
     const messages = Array.isArray(req.body.messages) ? req.body.messages.slice(-12) : [];
     if (!messages.length || messages.some(m => !["user", "assistant"].includes(m.role) || typeof m.content !== "string" || m.content.length > 4000)) {
       return res.status(400).json({ error: "Mensagem inválida." });
     }
+    const latestUserMessage = [...messages].reverse().find(m => m.role === "user")?.content || "";
+    const wantsWebSearch = /pesquis|na internet|na web|busc(ar|e)|procure|not[ií]cias|atualizad[oa]s?|pre[cç]o atual|cot[aã]ç[aã]o|hoje|agora/i.test(latestUserMessage);
+
+    // A pesquisa independente não depende da chave nem da cota do Gemini.
+    if (!process.env.GEMINI_API_KEY) {
+      if (wantsWebSearch) {
+        try {
+          const results = await searchWithoutGemini(latestUserMessage);
+          return sendSearchFallback(res, results, latestUserMessage);
+        } catch (searchError) {
+          console.error("Pesquisa independente falhou:", searchError.message);
+          return res.status(503).json({ error: "A pesquisa independente está indisponível no momento. Tente novamente em instantes." });
+        }
+      }
+      return res.status(503).json({ error: "A conexão gratuita com a IA ainda não foi configurada no servidor. Você ainda pode pedir uma pesquisa na internet." });
+    }
+
     const contents = messages.map(m => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }]
@@ -81,8 +95,6 @@ app.post("/api/chat", async (req, res) => {
     };
 
     // Ativa a pesquisa do Google somente quando o usuário pedir informações da internet/atualizadas.
-    const latestUserMessage = [...messages].reverse().find(m => m.role === "user")?.content || "";
-    const wantsWebSearch = /pesquis|na internet|na web|busc(ar|e)|procure|not[ií]cias|atualizad[oa]s?|pre[cç]o atual|cot[aã]ç[aã]o|hoje|agora/i.test(latestUserMessage);
     if (wantsWebSearch) requestBody.tools = [{ google_search: {} }];
 
     // Streaming: mostra e fala a resposta conforme os primeiros trechos chegam.
