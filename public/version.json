@@ -1,4 +1,4 @@
 {
-  "version": "20.0.0",
-  "notes": "JARVIS 20.0: inteligência contextual aprimorada, respostas mais naturais, autenticação obrigatória no endpoint de IA, acabamento responsivo e melhorias de acessibilidade."
+  "version": "30.0.0",
+  "notes": "JARVIS 30.0: sincronização automática dos dados locais com a conta autenticada, memória e conversas incluídas no backup da nuvem, melhorias de experiência e manutenção das funções existentes."
 }
