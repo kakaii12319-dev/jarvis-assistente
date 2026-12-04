@@ -1,4 +1,4 @@
 {
-  "version": "10.1.0",
-  "notes": "JARVIS CLOUD: cadastro e login de usuários, backup e restauração manual dos dados por conta, com isolamento por usuário no Supabase."
+  "version": "10.2.0",
+  "notes": "Nova experiência JARVIS CLOUD: cadastro e login como primeira tela, perfil do usuário e menu compacto de navegação."
 }
