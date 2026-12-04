@@ -251,7 +251,7 @@ document.querySelector('#form').addEventListener('submit',async e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
  processingResponse=true;voiceRequestPending=false;recognitionStarting=false;singleRec=null;
  add(text,'user');input.value='';history.push({role:'user',content:text});
- const siteRequest=requestedSite(text);if(siteRequest){add('Entendido, chefe. Posso abrir esse site após sua confirmação.','jarvis');confirmOpenSite(siteRequest);history.push({role:'assistant',content:'Identifiquei um pedido para abrir '+siteRequest.name+'. Solicitei confirmação antes de abrir.'});processingResponse=false;status.textContent='● SISTEMA INICIALIZADO';return;}
+ const siteRequest=requestedSite(text);if(siteRequest){const openingMessage='Abrindo '+siteRequest.name+', chefe.';add(openingMessage,'jarvis');history.push({role:'assistant',content:openingMessage});speak(openingMessage);setTimeout(()=>{window.location.assign(siteRequest.url)},1300);status.textContent='● ABRINDO SITE';return;}
  status.textContent='● CONECTANDO À IA';streamSpeechDone=false;
  let answer='',pendingSpeech='';const reply=add('J.A.R.V.I.S. está pensando...','jarvis');let gotText=false;
  try{
