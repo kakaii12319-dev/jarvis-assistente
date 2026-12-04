@@ -275,8 +275,8 @@ app.post("/api/chat", async (req, res) => {
       console.error("Gemini indisponível:", lastError);
       if (wantsWebSearch) {
         try {
-          const results = await searchWithoutGemini(latestUserMessage);
-          return sendSearchFallback(res, results, latestUserMessage);
+          const results = await searchWithoutGemini(searchQuery);
+          return sendSearchFallback(res, results, searchQuery);
         } catch (searchError) {
           console.error("Pesquisa alternativa falhou:", searchError.message);
           return res.status(503).json({ error: "A cota da IA do Google foi atingida e a pesquisa alternativa também está indisponível no momento. Tente novamente mais tarde." });
