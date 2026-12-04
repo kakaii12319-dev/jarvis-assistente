@@ -146,21 +146,36 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 .settings-range{width:100%;accent-color:#50dcff}
 @media(max-width:390px){.mode-tabs{gap:4px}.mode-tab{font-size:9px}.module-grid{grid-template-columns:1fr}}
 
+
+/* JARVIS ULTRA 3.0 — navegação organizada */
+.mode-tabs.main-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0 12px;padding:7px;border:1px solid #15516a;border-radius:16px;background:#03111c;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.main-nav .mode-tab{min-width:0;min-height:43px;font-size:10px;letter-spacing:.04em;border-radius:10px}
+.modules-heading{padding:16px 4px 12px}
+.modules-heading h2{font-size:24px;margin:7px 0;color:#e8faff;letter-spacing:.02em}
+.modules-heading p{font-size:13px;color:#91b9c9;margin:0}
+.module-category{padding:14px;margin:7px 0 12px;border:1px solid #15516a;border-radius:17px;background:linear-gradient(145deg,#071d2bf5,#030e18f5);box-shadow:0 10px 25px #0004}
+.module-category-title{display:flex;align-items:center;gap:11px;margin-bottom:12px;color:#8deaff}
+.module-category-title>span{width:36px;height:36px;display:grid;place-items:center;border:1px solid #17617a;border-radius:11px;background:#082638;font-size:20px}
+.module-category-title b{display:block;font-size:11px;letter-spacing:.12em}
+.module-category-title small{display:block;color:#80aabd;font-size:11px;margin-top:4px}
+.launcher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.launcher-card{min-height:98px;padding:12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid #15516a;border-radius:13px;background:linear-gradient(145deg,#092638,#04121e);color:#e5faff;box-shadow:none}
+.launcher-card>span{font-size:19px;color:#50dcff}
+.launcher-card b{font-size:13px}
+.launcher-card small{font-size:10px;color:#83adbf;font-weight:500}
+.module-back{align-self:flex-start;min-height:37px;margin:5px 0 7px;padding:7px 12px;font-size:10px;letter-spacing:.06em;background:#061b29;color:#83eaff;border:1px solid #15516a;box-shadow:none}
+@media(max-width:390px){.main-nav .mode-tab{font-size:9px;padding:4px 1px}.module-category{padding:11px}.launcher-grid{gap:7px}.launcher-card{min-height:91px;padding:10px}}
+
 </style>
 </head>
 <body><main>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA INICIALIZADO</div></header>
-<nav class="mode-tabs" aria-label="Áreas da J.A.R.V.I.S.">
+<nav class="mode-tabs main-nav" aria-label="Navegação principal da J.A.R.V.I.S.">
 <button type="button" class="mode-tab active" data-page="dashboardPage">⌂ PAINEL</button>
 <button type="button" class="mode-tab" data-page="voicePage">◉ VOZ</button>
-<button type="button" class="mode-tab" data-page="messagePage">▤ MENSAGENS</button>
-<button type="button" class="mode-tab" data-page="agendaPage">◷ AGENDA</button>
-<button type="button" class="mode-tab" data-page="tasksPage">✓ TAREFAS</button>
-<button type="button" class="mode-tab" data-page="memoryPage">▣ MEMÓRIA</button>
+<button type="button" class="mode-tab" data-page="messagePage">▤ CHAT</button>
+<button type="button" class="mode-tab" data-page="modulesPage">▦ MÓDULOS</button>
 <button type="button" class="mode-tab" data-page="settingsPage">⚙ AJUSTES</button>
-<button type="button" class="mode-tab" data-page="remindersPage">◷ LEMBRETES</button>
-<button type="button" class="mode-tab" data-page="financePage">＄ FINANÇAS</button>
-<button type="button" class="mode-tab" data-page="toolsPage">⌁ FERRAMENTAS</button>
 </nav>
 <section id="dashboardPage" class="page active">
 <section class="dash-welcome">
@@ -175,6 +190,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="dash-grid">
 <button class="dash-action" type="button" data-goto="voicePage"><span>◉</span><b>Conversa por voz</b><small>Fale com a J.A.R.V.I.S.</small></button>
 <button class="dash-action" type="button" data-goto="messagePage"><span>▤</span><b>Mensagens</b><small>Digite uma solicitação</small></button>
+<button class="dash-action" type="button" data-goto="modulesPage"><span>▦</span><b>Central de módulos</b><small>Todos os recursos organizados</small></button>
 <button class="dash-action" type="button" data-site="https://www.google.com"><span>⌕</span><b>Pesquisar</b><small>Abrir Google</small></button>
 <button class="dash-action" type="button" data-site="https://www.youtube.com"><span>▷</span><b>YouTube</b><small>Abrir vídeos</small></button>
 </div>
@@ -188,6 +204,21 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="system-meter"><i style="width:92%"></i></div>
 <p class="dash-disclaimer">Indicadores visuais da interface; não representam medições reais do aparelho.</p>
 </section>
+</section>
+<section id="modulesPage" class="page">
+<section class="modules-heading"><div class="eyebrow">STARK INDUSTRIES // MODULE DIRECTORY</div><h2>Central de módulos</h2><p>Todos os recursos organizados por categoria, chefe.</p></section>
+<section class="module-category"><div class="module-category-title"><span>◷</span><div><b>ORGANIZAÇÃO PESSOAL</b><small>Planeje seu dia e acompanhe o que importa</small></div></div><div class="launcher-grid">
+<button class="launcher-card" data-goto="agendaPage"><span>◷</span><b>Agenda</b><small>Compromissos e horários</small></button>
+<button class="launcher-card" data-goto="tasksPage"><span>✓</span><b>Tarefas</b><small>Lista e prioridades</small></button>
+<button class="launcher-card" data-goto="remindersPage"><span>◉</span><b>Lembretes</b><small>Alertas programados</small></button>
+</div></section>
+<section class="module-category"><div class="module-category-title"><span>▣</span><div><b>INFORMAÇÕES PESSOAIS</b><small>Memórias e controle financeiro</small></div></div><div class="launcher-grid">
+<button class="launcher-card" data-goto="memoryPage"><span>▣</span><b>Memória</b><small>Preferências e informações</small></button>
+<button class="launcher-card" data-goto="financePage"><span>＄</span><b>Finanças</b><small>Entradas, gastos e saldo</small></button>
+</div></section>
+<section class="module-category"><div class="module-category-title"><span>⌁</span><div><b>FERRAMENTAS</b><small>Utilitários e consultas rápidas</small></div></div><div class="launcher-grid">
+<button class="launcher-card" data-goto="toolsPage"><span>⌁</span><b>Ferramentas</b><small>Clima e temporizador</small></button>
+</div></section>
 </section>
 <section id="voicePage" class="page">
 <section class="hero">
@@ -210,6 +241,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <form id="form"><input id="prompt" autocomplete="off" placeholder="Digite uma mensagem..." aria-label="Mensagem"><button type="submit">Enviar</button></form>
 </section>
 <section id="agendaPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button>
 <section class="panel">
 <div class="panel-title">AGENDA PESSOAL</div>
 <div class="module-grid">
@@ -223,6 +255,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 </section>
 </section>
 <section id="tasksPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button>
 <section class="panel">
 <div class="panel-title">GERENCIADOR DE TAREFAS</div>
 <div class="module-card"><label for="taskTitle">NOVA TAREFA</label><input id="taskTitle" placeholder="O que precisa ser feito?"><button id="saveTask" type="button">＋ ADICIONAR TAREFA</button></div>
@@ -230,6 +263,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 </section>
 </section>
 <section id="memoryPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button>
 <section class="panel"><div class="panel-title">MEMÓRIA DO J.A.R.V.I.S.</div><p class="module-note">Informações guardadas no armazenamento local deste navegador. Não guarde senhas, tokens ou dados secretos.</p><div id="memoryList" class="module-list"></div><button id="clearMemories" class="secondary" type="button" style="width:100%;margin-top:12px">APAGAR TODAS AS MEMÓRIAS</button></section>
 </section>
 <section id="settingsPage" class="page">
@@ -239,9 +273,12 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="panel-title" style="margin-top:18px">HISTÓRICO DE CONVERSAS</div><p class="module-note">O JARVIS mantém as últimas mensagens neste navegador para continuar o contexto após atualizar a página.</p><button id="clearHistory" class="secondary" type="button" style="width:100%">LIMPAR HISTÓRICO LOCAL</button>
 </section>
 </section>
-<section id="remindersPage" class="page"><section class="panel"><div class="panel-title">LEMBRETES INTELIGENTES</div><div class="module-grid"><div class="module-card"><label for="reminderTitle">LEMBRAR DE</label><input id="reminderTitle" placeholder="Ex.: Estudar, beber água..."></div><div class="module-card"><label for="reminderDate">DATA</label><input id="reminderDate" type="date"></div><div class="module-card"><label for="reminderTime">HORÁRIO</label><input id="reminderTime" type="time"></div><div class="module-card" style="display:flex;align-items:end"><button id="saveReminder" type="button">＋ SALVAR LEMBRETE</button></div></div><p class="module-note">Salvos neste navegador. Os avisos funcionam enquanto a página estiver aberta; o Safari pode suspender alertas em segundo plano.</p><div class="panel-title" style="margin-top:18px">LEMBRETES SALVOS</div><div id="reminderList" class="module-list"></div></section></section>
-<section id="financePage" class="page"><section class="panel"><div class="panel-title">CONTROLE FINANCEIRO PESSOAL</div><div class="module-grid"><div class="module-card"><label for="financeType">TIPO</label><select id="financeType"><option value="expense">GASTO</option><option value="income">ENTRADA</option></select></div><div class="module-card"><label for="financeAmount">VALOR (R$)</label><input id="financeAmount" type="number" min="0.01" step="0.01" placeholder="0,00"></div><div class="module-card"><label for="financeDescription">DESCRIÇÃO</label><input id="financeDescription" placeholder="Ex.: mercado, salário..."></div><div class="module-card" style="display:flex;align-items:end"><button id="saveFinance" type="button">＋ REGISTRAR</button></div></div><div class="module-grid" style="margin-top:12px"><div class="module-card"><label>TOTAL DE ENTRADAS</label><div id="financeIncome" style="font-size:20px;color:#75edff">R$ 0,00</div></div><div class="module-card"><label>TOTAL DE GASTOS</label><div id="financeExpense" style="font-size:20px;color:#75edff">R$ 0,00</div></div><div class="module-card" style="grid-column:1/-1"><label>SALDO REGISTRADO</label><div id="financeBalance" style="font-size:25px;color:#b9f5ff">R$ 0,00</div></div></div><p class="module-note">Dados locais; não há conexão bancária nem acesso a extratos oficiais.</p><div class="panel-title" style="margin-top:18px">LANÇAMENTOS</div><div id="financeList" class="module-list"></div></section></section>
-<section id="toolsPage" class="page"><section class="panel"><div class="panel-title">FERRAMENTAS DO J.A.R.V.I.S.</div><div class="module-card"><label for="timerMinutes">TEMPORIZADOR (MINUTOS)</label><input id="timerMinutes" type="number" min="1" max="180" value="5"><div class="dash-clock" id="timerDisplay" style="font-size:42px;text-align:center;margin:12px 0">05:00</div><div class="module-grid"><button id="startTimer" type="button">INICIAR</button><button id="pauseTimer" class="secondary" type="button">PAUSAR</button><button id="resetTimer" class="secondary" type="button">ZERAR</button></div></div><div class="module-card" style="margin-top:12px"><label for="weatherCity">PREVISÃO DO TEMPO</label><input id="weatherCity" placeholder="Digite sua cidade"><button id="checkWeather" type="button">CONSULTAR CLIMA</button><div id="weatherResult" class="module-note">Informe uma cidade para consultar as condições atuais.</div></div><p class="module-note">O temporizador avisa enquanto a página estiver aberta. A previsão usa dados meteorológicos públicos.</p></section></section><div class="foot">VERSÃO 2.2 • CENTRAL DE COMANDO STARK • J.A.R.V.I.S. ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
+<section id="remindersPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">LEMBRETES INTELIGENTES</div><div class="module-grid"><div class="module-card"><label for="reminderTitle">LEMBRAR DE</label><input id="reminderTitle" placeholder="Ex.: Estudar, beber água..."></div><div class="module-card"><label for="reminderDate">DATA</label><input id="reminderDate" type="date"></div><div class="module-card"><label for="reminderTime">HORÁRIO</label><input id="reminderTime" type="time"></div><div class="module-card" style="display:flex;align-items:end"><button id="saveReminder" type="button">＋ SALVAR LEMBRETE</button></div></div><p class="module-note">Salvos neste navegador. Os avisos funcionam enquanto a página estiver aberta; o Safari pode suspender alertas em segundo plano.</p><div class="panel-title" style="margin-top:18px">LEMBRETES SALVOS</div><div id="reminderList" class="module-list"></div></section></section>
+<section id="financePage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">CONTROLE FINANCEIRO PESSOAL</div><div class="module-grid"><div class="module-card"><label for="financeType">TIPO</label><select id="financeType"><option value="expense">GASTO</option><option value="income">ENTRADA</option></select></div><div class="module-card"><label for="financeAmount">VALOR (R$)</label><input id="financeAmount" type="number" min="0.01" step="0.01" placeholder="0,00"></div><div class="module-card"><label for="financeDescription">DESCRIÇÃO</label><input id="financeDescription" placeholder="Ex.: mercado, salário..."></div><div class="module-card" style="display:flex;align-items:end"><button id="saveFinance" type="button">＋ REGISTRAR</button></div></div><div class="module-grid" style="margin-top:12px"><div class="module-card"><label>TOTAL DE ENTRADAS</label><div id="financeIncome" style="font-size:20px;color:#75edff">R$ 0,00</div></div><div class="module-card"><label>TOTAL DE GASTOS</label><div id="financeExpense" style="font-size:20px;color:#75edff">R$ 0,00</div></div><div class="module-card" style="grid-column:1/-1"><label>SALDO REGISTRADO</label><div id="financeBalance" style="font-size:25px;color:#b9f5ff">R$ 0,00</div></div></div><p class="module-note">Dados locais; não há conexão bancária nem acesso a extratos oficiais.</p><div class="panel-title" style="margin-top:18px">LANÇAMENTOS</div><div id="financeList" class="module-list"></div></section></section>
+<section id="toolsPage" class="page">
+<button type="button" class="module-back" data-goto="modulesPage">← VOLTAR À CENTRAL DE MÓDULOS</button><section class="panel"><div class="panel-title">FERRAMENTAS DO J.A.R.V.I.S.</div><div class="module-card"><label for="timerMinutes">TEMPORIZADOR (MINUTOS)</label><input id="timerMinutes" type="number" min="1" max="180" value="5"><div class="dash-clock" id="timerDisplay" style="font-size:42px;text-align:center;margin:12px 0">05:00</div><div class="module-grid"><button id="startTimer" type="button">INICIAR</button><button id="pauseTimer" class="secondary" type="button">PAUSAR</button><button id="resetTimer" class="secondary" type="button">ZERAR</button></div></div><div class="module-card" style="margin-top:12px"><label for="weatherCity">PREVISÃO DO TEMPO</label><input id="weatherCity" placeholder="Digite sua cidade"><button id="checkWeather" type="button">CONSULTAR CLIMA</button><div id="weatherResult" class="module-note">Informe uma cidade para consultar as condições atuais.</div></div><p class="module-note">O temporizador avisa enquanto a página estiver aberta. A previsão usa dados meteorológicos públicos.</p></section></section><div class="foot">VERSÃO 2.2 • CENTRAL DE COMANDO STARK • J.A.R.V.I.S. ONLINE</div> • CENTRAL DE COMANDO STARK • CONEXÃO SEGURA</div>
 </main>
 <script>
 let log=document.querySelector('#voiceLog');const messageLog=document.querySelector('#log'),voiceLog=document.querySelector('#voiceLog');const input=document.querySelector('#prompt'),status=document.querySelector('#status');
@@ -510,10 +547,10 @@ let quickNavigationTarget=null;
 function handleQuickCommand(text){
  quickNavigationTarget=null;
  const command=normalizeWakeName(text).replace(/^(?:jovi|jovem|j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'').toLocaleLowerCase('pt-BR');
- const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz|lembretes|finan[cç]as|ferramentas|clima)$/i);
+ const nav=command.match(/^(?:(?:por favor)\s*)?(?:abra|abre|abrir|vá|vai|ir|mude|muda|acesse|acessar|mostre|mostrar)\s+(?:(?:para|pra|na|no|a|o|minha|meu)\s+)*(?:a\s+)?(?:página\s+(?:da|de)\s+)?(agenda|tarefas|mem[oó]ria|ajustes|configura[cç][oõ]es|painel|in[ií]cio|mensagens|voz|conversa por voz|lembretes|finan[cç]as|ferramentas|clima|m[oó]dulos|central de m[oó]dulos)$/i);
  if(nav){
   const key=nav[1].toLocaleLowerCase('pt-BR');
-  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage','lembretes':'remindersPage','finanças':'financePage','financas':'financePage','ferramentas':'toolsPage','clima':'toolsPage'};
+  const pages={'agenda':'agendaPage','tarefas':'tasksPage','memória':'memoryPage','memoria':'memoryPage','ajustes':'settingsPage','configurações':'settingsPage','configuracoes':'settingsPage','painel':'dashboardPage','início':'dashboardPage','inicio':'dashboardPage','mensagens':'messagePage','voz':'voicePage','conversa por voz':'voicePage','lembretes':'remindersPage','finanças':'financePage','financas':'financePage','ferramentas':'toolsPage','clima':'toolsPage','módulos':'modulesPage','modulos':'modulesPage','central de módulos':'modulesPage','central de modulos':'modulesPage'};
   const target=pages[key];
   if(target){quickNavigationTarget=target;return 'Abrindo a tela '+(key==='voz'||key==='conversa por voz'?'de voz':key)+', chefe.';}
  }
