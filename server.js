@@ -139,6 +139,27 @@ app.post("/api/auth/login", async (req, res) => {
     res.json({ user: data.user, session: { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at } });
   } catch (error) { res.status(503).json({ error: error.message || "Serviço de login indisponível." }); }
 });
+app.post("/api/auth/refresh", async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });
+    const refreshToken = String(req.body.refresh_token || "");
+    if (!refreshToken || refreshToken.length > 4096) return res.status(400).json({ error: "Token de renovação inválido." });
+    const response = await fetch(process.env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: supabaseHeaders(),
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) return res.status(401).json({ error: data.msg || data.message || data.error_description || "Sua sessão expirou. Entre novamente." });
+    return res.json({
+      user: data.user ? { id: data.user.id, email: data.user.email } : null,
+      session: { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at }
+    });
+  } catch (error) {
+    return res.status(503).json({ error: error.message || "Não foi possível renovar sua sessão." });
+  }
+});
 app.patch("/api/auth/profile", async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: "O Supabase ainda não está configurado no servidor." });

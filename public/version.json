@@ -1,4 +1,4 @@
 {
-  "version": "30.1.0",
-  "notes": "JARVIS 30.1: dados locais isolados por conta, migração inicial dos dados existentes e carregamento da cópia individual da nuvem antes de sincronizar."
+  "version": "40.0.0",
+  "notes": "JARVIS MAX 40.0: navegação mobile corrigida, páginas reunidas no painel principal, isolamento de dados por conta reforçado, renovação automática de sessão, fala com texto limpo e ritmo ajustado, validação automática de frontend e backend."
 }
