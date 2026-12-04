@@ -41,7 +41,9 @@ app.post("/api/chat", async (req, res) => {
     const data = await response.json();
     if (!response.ok) {
       console.error("Gemini API error:", data);
-      return res.status(502).json({ error: "Não consegui falar com a IA gratuita. Verifique a chave GEMINI_API_KEY e os limites da conta." });
+      const apiMessage = data?.error?.message || "A API não informou o motivo.";
+      const apiStatus = data?.error?.status || "ERRO_GEMINI";
+      return res.status(502).json({ error: `Gemini HTTP ${response.status} (${apiStatus}): ${apiMessage}` });
     }
     const answer = (data.candidates?.[0]?.content?.parts || []).map(item => item.text || "").join("\n").trim();
     if (!answer) return res.status(502).json({ error: "A IA não retornou uma resposta. Tente novamente." });
