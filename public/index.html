@@ -228,7 +228,7 @@ input:focus{border-color:#50dcff;box-shadow:0 0 0 3px #42c4ed20,0 0 14px #2bcfff
 <div class="module-search"><span>⌕</span><input id="moduleSearch" type="search" placeholder="Buscar agenda, tarefas, clima..." aria-label="Buscar módulos"><button id="clearModuleSearch" type="button" aria-label="Limpar busca">×</button></div>
 <div class="module-filters" role="group" aria-label="Filtrar módulos"><button type="button" class="module-filter active" data-filter="all">TODOS</button><button type="button" class="module-filter" data-filter="favorites">★ FAVORITOS</button></div>
 <p id="moduleSearchStatus" class="module-search-status" aria-live="polite">6 módulos disponíveis</p>
-<details class="command-guide"><summary>⌘ VER COMANDOS DE VOZ E TEXTO</summary><div class="command-guide-content"><b>Organização</b><span>“JARVIS, anote comprar presente.”</span><span>“JARVIS, crie nota: Ideia | texto da anotação.”</span><span>“JARVIS, crie lista: Mercado.”</span><span>“JARVIS, adicione arroz na lista Mercado.”</span><span>“JARVIS, crie lembrete: reunião | 2026-12-10 | 14:30.”</span><b>Finanças</b><span>“JARVIS, registre gasto: 35,90 | almoço.”</span><span>“JARVIS, registre entrada: 250 | trabalho.”</span><b>Rotinas</b><span>“JARVIS, crie rotina: Começar dia | JARVIS, faça meu resumo do dia.”</span><span>“JARVIS, execute rotina Começar dia.”</span></div></details>
+<details class="command-guide"><summary>⌘ VER COMANDOS DE VOZ E TEXTO</summary><div class="command-guide-content"><b>Organização</b><span>“JARVIS, anote comprar presente.”</span><span>“JARVIS, crie nota: Ideia | texto da anotação.”</span><span>“JARVIS, crie lista: Mercado.”</span><span>“JARVIS, adicione arroz na lista Mercado.”</span><span>“JARVIS, crie lembrete: reunião | AAAA-MM-DD | HH:MM.”</span><b>Finanças</b><span>“JARVIS, registre gasto: 35,90 | almoço.”</span><span>“JARVIS, registre entrada: 250 | trabalho.”</span><b>Rotinas</b><span>“JARVIS, crie rotina: Começar dia | JARVIS, faça meu resumo do dia.”</span><span>“JARVIS, execute rotina Começar dia.”</span></div></details>
 <section class="module-category"><div class="module-category-title"><span>◷</span><div><b>ORGANIZAÇÃO PESSOAL</b><small>Planeje seu dia e acompanhe o que importa</small></div></div><div class="launcher-grid">
 <div class="launcher-tile"><button class="launcher-card" data-goto="agendaPage"><span>◷</span><b>Agenda</b><small>Compromissos e horários</small></button><button type="button" class="module-favorite" data-favorite="agendaPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
 <div class="launcher-tile"><button class="launcher-card" data-goto="tasksPage"><span>✓</span><b>Tarefas</b><small>Lista e prioridades</small></button><button type="button" class="module-favorite" data-favorite="tasksPage" aria-label="Adicionar aos favoritos" aria-pressed="false">☆</button></div>
@@ -712,14 +712,14 @@ function handleQuickCommand(text){
  return null;
 }
 function handleOrganizerCommand(text){
- const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim();
- let match=command.match(/^(?:adicionar|criar|anotar|agendar)s+(?:ums+)?compromissos*:s*(.+?)s*\|\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*(\d{2}:\d{2}))?$/i);
+ const command=normalizeWakeName(text).replace(/^(?:jovi|j\.?a\.?r\.?v\.?i\.?s\.?)\s*[,;:\-]*\s*/i,'').trim().replace(/[.!?]+$/,'');
+ let match=command.match(/^(?:adicionar|criar|anotar|agendar)\s+(?:um\s+)?compromisso\s*:\s*(.+?)\s*\|\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*(\d{2}:\d{2}))?$/i);
  if(match){const items=readLocal(AGENDA_KEY);items.push({id:Date.now().toString(),title:safeText(match[1]),date:match[2],time:match[3]||''});writeLocal(AGENDA_KEY,items);renderAgenda();return 'Compromisso adicionado à agenda, chefe.'}
  if(/^(?:minha agenda|meus compromissos|quais são meus compromissos|quais sao meus compromissos)$/i.test(command)){const items=readLocal(AGENDA_KEY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return items.length?'Seus compromissos são: '+items.map(x=>x.title+' em '+x.date+(x.time?' às '+x.time:'')).join('; '):'Sua agenda está vazia, chefe.'}
- match=command.match(/^(?:adicionar|criar)s+tarefas*:s*(.+)$/i);
+ match=command.match(/^(?:adicionar|criar)\s+(?:uma\s+)?tarefa\s*:\s*(.+)$/i);
  if(match){const items=readLocal(TASK_KEY);items.push({id:Date.now().toString(),title:safeText(match[1]),done:false});writeLocal(TASK_KEY,items);renderTasks();return 'Tarefa adicionada, chefe.'}
  if(/^(?:minhas tarefas|listar tarefas|o que tenho para fazer)$/i.test(command)){const items=readLocal(TASK_KEY).filter(x=>!x.done);return items.length?'Você ainda tem estas tarefas: '+items.map((x,i)=>(i+1)+'. '+x.title).join('; '):'Você não tem tarefas pendentes, chefe.'}
- match=command.match(/^(?:concluir|finalizar)s+tarefas+(\d+)$/i);
+ match=command.match(/^(?:concluir|finalizar)\s+tarefa\s+(\d+)$/i);
  if(match){const items=readLocal(TASK_KEY),index=Number(match[1])-1;if(!items[index])return 'Não encontrei essa tarefa, chefe.';items[index].done=true;writeLocal(TASK_KEY,items);renderTasks();return 'Tarefa concluída, chefe.'}
  return null;
 }
